@@ -1,11 +1,17 @@
 // AVOID UPDATING THIS FILE DIRECTLY. It is automatically generated.
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '14.18'
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -22,6 +28,7 @@ export type Database = {
           payload: Json | null
           registro_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           entidade: string
@@ -55,6 +62,7 @@ export type Database = {
           name: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -75,6 +83,7 @@ export type Database = {
           id: number
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -94,6 +103,7 @@ export type Database = {
           updated_at: string | null
           valor: string
         }
+        ComputedFields: never
         Insert: {
           chave: string
           descricao?: string | null
@@ -116,6 +126,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -149,6 +160,7 @@ export type Database = {
           numero_renovacoes: number
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           atraso?: boolean
           created_at?: string
@@ -183,18 +195,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'emprestimo_id_exemplar_fkey'
-            columns: ['id_exemplar']
+            foreignKeyName: "emprestimo_id_exemplar_fkey"
+            columns: ["id_exemplar"]
             isOneToOne: false
-            referencedRelation: 'exemplar'
-            referencedColumns: ['id_exemplar']
+            referencedRelation: "exemplar"
+            referencedColumns: ["id_exemplar"]
           },
           {
-            foreignKeyName: 'emprestimo_id_leitor_fkey'
-            columns: ['id_leitor']
+            foreignKeyName: "emprestimo_id_leitor_fkey"
+            columns: ["id_leitor"]
             isOneToOne: false
-            referencedRelation: 'leitor'
-            referencedColumns: ['id_leitor']
+            referencedRelation: "leitor"
+            referencedColumns: ["id_leitor"]
           },
         ]
       }
@@ -208,6 +220,7 @@ export type Database = {
           seq: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           condicao?: string
           created_at?: string
@@ -228,11 +241,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'exemplar_id_titulo_fkey'
-            columns: ['id_titulo']
+            foreignKeyName: "exemplar_id_titulo_fkey"
+            columns: ["id_titulo"]
             isOneToOne: false
-            referencedRelation: 'titulo'
-            referencedColumns: ['id_titulo']
+            referencedRelation: "titulo"
+            referencedColumns: ["id_titulo"]
           },
         ]
       }
@@ -244,15 +257,16 @@ export type Database = {
           descricao: string
           id: number
         }
+        ComputedFields: never
         Insert: {
-          ano?: number | null
+          ano?: never
           created_at?: string | null
           data: string
           descricao: string
           id?: number
         }
         Update: {
-          ano?: number | null
+          ano?: never
           created_at?: string | null
           data?: string
           descricao?: string
@@ -272,6 +286,7 @@ export type Database = {
           tipo: string
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao: string
@@ -311,6 +326,7 @@ export type Database = {
           status: string
           tipo_job: string
         }
+        ComputedFields: never
         Insert: {
           ano_mes: string
           created_at?: string
@@ -361,6 +377,7 @@ export type Database = {
           telefone_fixo: string | null
           ultimo_envio_email_em: string | null
         }
+        ComputedFields: never
         Insert: {
           acesso_diretoria?: boolean
           bloqueado?: boolean
@@ -401,11 +418,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'leitor_curso_fkey'
-            columns: ['curso']
+            foreignKeyName: "leitor_curso_fkey"
+            columns: ["curso"]
             isOneToOne: false
-            referencedRelation: 'cursos'
-            referencedColumns: ['nome']
+            referencedRelation: "cursos"
+            referencedColumns: ["nome"]
           },
         ]
       }
@@ -416,6 +433,7 @@ export type Database = {
           id_curso: string
           id_leitor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -430,18 +448,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'leitor_curso_id_curso_fkey'
-            columns: ['id_curso']
+            foreignKeyName: "leitor_curso_id_curso_fkey"
+            columns: ["id_curso"]
             isOneToOne: false
-            referencedRelation: 'cursos'
-            referencedColumns: ['id']
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'leitor_curso_id_leitor_fkey'
-            columns: ['id_leitor']
+            foreignKeyName: "leitor_curso_id_leitor_fkey"
+            columns: ["id_leitor"]
             isOneToOne: false
-            referencedRelation: 'leitor'
-            referencedColumns: ['id_leitor']
+            referencedRelation: "leitor"
+            referencedColumns: ["id_leitor"]
           },
         ]
       }
@@ -453,6 +471,7 @@ export type Database = {
           updated_at: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           chave: string
           descricao?: string | null
@@ -482,6 +501,7 @@ export type Database = {
           resultado_fluxo: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           data_validacao?: string | null
@@ -508,18 +528,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'pre_reserva_leitor_id_fkey'
-            columns: ['leitor_id']
+            foreignKeyName: "pre_reserva_leitor_id_fkey"
+            columns: ["leitor_id"]
             isOneToOne: false
-            referencedRelation: 'leitor'
-            referencedColumns: ['id_leitor']
+            referencedRelation: "leitor"
+            referencedColumns: ["id_leitor"]
           },
           {
-            foreignKeyName: 'pre_reserva_livro_id_fkey'
-            columns: ['livro_id']
+            foreignKeyName: "pre_reserva_livro_id_fkey"
+            columns: ["livro_id"]
             isOneToOne: false
-            referencedRelation: 'titulo'
-            referencedColumns: ['id_titulo']
+            referencedRelation: "titulo"
+            referencedColumns: ["id_titulo"]
           },
         ]
       }
@@ -544,6 +564,7 @@ export type Database = {
           telefone_fixo: string | null
           ultimo_envio_email_em: string | null
         }
+        ComputedFields: never
         Insert: {
           acesso_diretoria?: boolean
           avatar_url?: string | null
@@ -586,11 +607,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'profiles_curso_fkey'
-            columns: ['curso']
+            foreignKeyName: "profiles_curso_fkey"
+            columns: ["curso"]
             isOneToOne: false
-            referencedRelation: 'cursos'
-            referencedColumns: ['nome']
+            referencedRelation: "cursos"
+            referencedColumns: ["nome"]
           },
         ]
       }
@@ -612,6 +633,7 @@ export type Database = {
           status: string | null
           status_reserva: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_atendimento?: string | null
@@ -648,25 +670,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'reserva_exemplar_reservado_id_fkey'
-            columns: ['exemplar_reservado_id']
+            foreignKeyName: "reserva_exemplar_reservado_id_fkey"
+            columns: ["exemplar_reservado_id"]
             isOneToOne: false
-            referencedRelation: 'exemplar'
-            referencedColumns: ['id_exemplar']
+            referencedRelation: "exemplar"
+            referencedColumns: ["id_exemplar"]
           },
           {
-            foreignKeyName: 'reserva_id_leitor_fkey'
-            columns: ['id_leitor']
+            foreignKeyName: "reserva_id_leitor_fkey"
+            columns: ["id_leitor"]
             isOneToOne: false
-            referencedRelation: 'leitor'
-            referencedColumns: ['id_leitor']
+            referencedRelation: "leitor"
+            referencedColumns: ["id_leitor"]
           },
           {
-            foreignKeyName: 'reserva_id_titulo_fkey'
-            columns: ['id_titulo']
+            foreignKeyName: "reserva_id_titulo_fkey"
+            columns: ["id_titulo"]
             isOneToOne: false
-            referencedRelation: 'titulo'
-            referencedColumns: ['id_titulo']
+            referencedRelation: "titulo"
+            referencedColumns: ["id_titulo"]
           },
         ]
       }
@@ -689,6 +711,7 @@ export type Database = {
           titulo_de_livro: string
           vol: number
         }
+        ComputedFields: never
         Insert: {
           ano_publicacao?: number | null
           ativo?: boolean
@@ -727,11 +750,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'titulo_author_id_fkey'
-            columns: ['author_id']
+            foreignKeyName: "titulo_author_id_fkey"
+            columns: ["author_id"]
             isOneToOne: false
-            referencedRelation: 'authors'
-            referencedColumns: ['id']
+            referencedRelation: "authors"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -754,8 +777,11 @@ export type Database = {
         Args: { new_password: string; target_user_id: string }
         Returns: Json
       }
-      app_can_access_diretoria: { Args: never; Returns: boolean }
-      app_is_staff: { Args: never; Returns: boolean }
+      app_can_access_diretoria: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      app_is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       app_registrar_auditoria: {
         Args: {
           p_entidade: string
@@ -767,13 +793,16 @@ export type Database = {
         }
         Returns: undefined
       }
-      app_user_papel: { Args: never; Returns: string }
+      app_user_papel: { Args: Record<PropertyKey, never>; Returns: string }
       aprovar_cadastro_leitor: { Args: { p_id_leitor: number }; Returns: Json }
       atender_reserva: {
         Args: { p_id_reserva: number; p_operador_nome?: string }
         Returns: Json
       }
-      atualizar_status_atrasos: { Args: never; Returns: number }
+      atualizar_status_atrasos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       calcular_prazo_dias_uteis: {
         Args: { p_data_inicio?: string; p_qtd_dias_uteis?: number }
         Returns: string
@@ -787,7 +816,10 @@ export type Database = {
         Returns: boolean
       }
       check_leitor_status: { Args: { p_email: string }; Returns: string }
-      concluir_definicao_senha: { Args: never; Returns: Json }
+      concluir_definicao_senha: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       confirm_user_email: { Args: { user_id: string }; Returns: undefined }
       confirmar_retirada_emprestimo: {
         Args: { p_emprestimo_id: number; p_operador_nome?: string }
@@ -805,8 +837,8 @@ export type Database = {
         }
         Returns: Json
       }
-      current_profile: { Args: never; Returns: string }
-      dearmor: { Args: { '': string }; Returns: string }
+      current_profile: { Args: Record<PropertyKey, never>; Returns: string }
+      dearmor: { Args: { "": string }; Returns: string }
       delete_author_cascade: { Args: { p_author_id: string }; Returns: Json }
       delete_leitor: { Args: { p_id_leitor: number }; Returns: Json }
       delete_user: { Args: { target_user_id: string }; Returns: Json }
@@ -830,13 +862,16 @@ export type Database = {
         Args: { p_batch_size?: number; p_dias_retencao?: number }
         Returns: Json
       }
-      gen_random_uuid: { Args: never; Returns: string }
-      gen_salt: { Args: { '': string }; Returns: string }
+      gen_random_uuid: { Args: Record<PropertyKey, never>; Returns: string }
+      gen_salt: { Args: { "": string }; Returns: string }
       gerar_id_titulo: {
         Args: { p_autor: string; p_titulo?: string }
         Returns: string
       }
-      get_current_user_papel: { Args: never; Returns: string }
+      get_current_user_papel: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       leitor_tem_acesso_diretoria: {
         Args: { p_id_leitor: number }
         Returns: boolean
@@ -844,7 +879,7 @@ export type Database = {
       marcar_reset_senha_pendente: { Args: { p_email: string }; Returns: Json }
       normalize_author_name: { Args: { p_text: string }; Returns: string }
       pgp_armor_headers: {
-        Args: { '': string }
+        Args: { "": string }
         Returns: Record<string, unknown>[]
       }
       processar_expiracoes_automaticas: {
@@ -925,7 +960,10 @@ export type Database = {
         }
         Returns: Json
       }
-      verificar_atrasos_geral: { Args: never; Returns: number }
+      verificar_atrasos_geral: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
@@ -936,31 +974,33 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-    : never = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -969,23 +1009,23 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -994,23 +1034,23 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -1019,36 +1059,36 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema['Enums']
+    | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema['CompositeTypes']
+    | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
@@ -1056,3 +1096,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
