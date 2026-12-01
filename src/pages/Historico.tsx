@@ -15,6 +15,7 @@ import {
   getCondicaoLabel,
 } from '@/services/exemplares'
 import { DatePickerBR } from '@/components/DatePickerBR'
+import { RelatorioSuporte } from '@/components/RelatorioSuporte'
 import {
   History,
   Search,
@@ -43,6 +44,7 @@ import {
   Wrench,
   RotateCcw,
   Tag,
+  LifeBuoy,
 } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -93,6 +95,7 @@ export default function Historico() {
     'usuarios',
     'movimentacoes',
     'condicoes',
+    'suporte',
   ] as const
   type TabKey = (typeof TAB_KEYS)[number]
   const tabFromUrl = searchParams.get('tab') as TabKey | null
@@ -2483,7 +2486,16 @@ export default function Historico() {
             <Tag className="h-4 w-4" />
             <span>Exemplares por Condição</span>
           </TabsTrigger>
+          <TabsTrigger value="suporte" className="py-2.5 flex items-center gap-2">
+            <LifeBuoy className="h-4 w-4" />
+            <span>Suporte</span>
+          </TabsTrigger>
         </TabsList>
+
+        {/* ----------------- ABA: RELATÓRIO DE SUPORTE (somente administradores) ----------------- */}
+        <TabsContent value="suporte" className="space-y-6">
+          <RelatorioSuporte />
+        </TabsContent>
 
         {/* ----------------- ABA NOVIDADE: RELATÓRIO DE LEITORES ----------------- */}
         <TabsContent value="leitores" className="space-y-6">

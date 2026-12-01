@@ -832,7 +832,7 @@ export default function Manual() {
           number: 2,
           title: 'Selecionar a Aba do Relatório Desejado',
           detail:
-            'Escolha a aba conforme o tipo de informação que precisa extrair: "Títulos e Exemplares" (catálogo completo de obras do acervo, autor, editora, quantidade e códigos de exemplares físicos), "Auditoria (Logs)" (registro cronológico de todas as ações de operadores), "Leitores" (relação de pessoas cadastradas, telefones e empréstimos), "Usuários" (equipe com permissão de operador ou administrador), "Movimentações" (empréstimos e reservas filtrados por intervalo de datas) ou "Exemplares por Condição" (listagem dos exemplares físicos agrupados pela condição de conservação: Ótimo, Bom, Regular, Ruim e Péssimo, com contagem por grupo).',
+            'Escolha a aba conforme o tipo de informação que precisa extrair: "Títulos e Exemplares" (catálogo completo de obras do acervo, autor, editora, quantidade e códigos de exemplares físicos), "Auditoria (Logs)" (registro cronológico de todas as ações de operadores), "Leitores" (relação de pessoas cadastradas, telefones e empréstimos), "Usuários" (equipe com permissão de operador ou administrador), "Movimentações" (empréstimos e reservas filtrados por intervalo de datas) ou "Exemplares por Condição" (listagem dos exemplares físicos agrupados pela condição de conservação: Ótimo, Bom, Regular, Ruim e Péssimo, com contagem por grupo) ou "Suporte" (ocorrências registradas pelo botão "Suporte e Melhorias", com nome do usuário, assunto, descrição, data/hora e status Analisado ou Não analisado; disponível somente para administradores).',
         },
         {
           number: 3,
@@ -867,6 +867,7 @@ export default function Manual() {
         'Nos relatórios de Leitores, Usuários e Logs, cada aba possui sua própria seleção independente de colunas e prioridades de ordenação.',
         'A aba "Exemplares por Condição" agrupa todos os exemplares físicos do acervo pela condição de conservação — Ótimo, Bom, Regular, Ruim e Péssimo — com o total de exemplares de cada grupo. É possível filtrar por condição, status (Disponível, Emprestado, Manutenção ou Outros) e Acervo (Geral ou Diretoria), além de buscar por código do exemplar, título, autor, categoria ou localização.',
         'No relatório de Exemplares por Condição, as colunas configuráveis na impressão são: Condição, Código do Exemplar, Título do Livro, Acervo, Autor, Categoria, Localização e Status. Na impressão, os exemplares saem agrupados em blocos por condição, na ordem Ótimo → Péssimo, com o total de cada grupo; também está disponível o botão "Exportar CSV".',
+        'A aba "Suporte" do Relatórios e Histórico lista as mensagens registradas pelo "Suporte e Melhorias" (assuntos: Sugestão de melhoria, Melhorias, Erro/Falha, Dúvida e Outro), com total de ocorrências e quantas ainda não foram analisadas. Permite buscar por nome, assunto ou descrição, filtrar por assunto e status, exportar CSV e imprimir/PDF. Por ser dado de suporte, a aba é restrita a administradores: para os demais perfis aparece o aviso de acesso restrito, da mesma forma que a aba de Suporte e Melhorias em Configurações.',
         'Caso a janela de impressão não abra, certifique-se de liberar o bloqueador de pop-ups do navegador para o endereço do sistema.',
       ],
       example: {
