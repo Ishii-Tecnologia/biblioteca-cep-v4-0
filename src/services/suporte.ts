@@ -2,7 +2,13 @@ import { supabase } from '@/lib/supabase/client'
 
 export type SuporteStatus = 'pendente' | 'analisado'
 
-export const SUPORTE_ASSUNTOS = ['Sugestão de melhoria', 'Erro/Falha', 'Dúvida', 'Outro'] as const
+export const SUPORTE_ASSUNTOS = [
+  'Sugestão de melhoria',
+  'Melhorias',
+  'Erro/Falha',
+  'Dúvida',
+  'Outro',
+] as const
 
 export type SuporteAssunto = (typeof SUPORTE_ASSUNTOS)[number]
 
