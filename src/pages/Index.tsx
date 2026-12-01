@@ -594,14 +594,6 @@ export default function Index() {
               <LifeBuoy className="w-4 h-4 mr-1.5" aria-hidden="true" />
               Suporte e Melhorias
             </Button>
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              className="border-sky-300 text-sky-800 hover:bg-sky-100 text-xs font-semibold"
-            >
-              <Link to="/manual">Abrir Manual do Sistema</Link>
-            </Button>
           </div>
         </CardContent>
       </Card>
