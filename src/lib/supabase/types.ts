@@ -824,6 +824,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      app_atualizar_suporte: {
+        Args: { p_id: string; p_solucao: string }
+        Returns: undefined
+      }
       app_registrar_suporte: {
         Args: { p_assunto: string; p_descricao: string }
         Returns: undefined

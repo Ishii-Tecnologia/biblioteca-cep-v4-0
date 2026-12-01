@@ -21,6 +21,7 @@ export interface SuporteMensagem {
   status: SuporteStatus
   criado_em: string
   analisado_em?: string | null
+  solucao_aplicada?: string | null
 }
 
 export const SuporteService = {
@@ -61,6 +62,19 @@ export const SuporteService = {
   /** Marca uma ocorrência como analisada (ou volta para pendente). */
   async marcarStatus(id: string, status: SuporteStatus): Promise<void> {
     const { error } = await supabase.from('suporte_mensagens').update({ status }).eq('id', id)
+
+    if (error) throw error
+  },
+
+  /**
+   * Registra a solução aplicada na ocorrência e a marca como analisada.
+   * Somente Administrador (validado pela RPC + RLS); grava log no histórico.
+   */
+  async atualizarSolucao(id: string, solucao: string): Promise<void> {
+    const { error } = await supabase.rpc('app_atualizar_suporte', {
+      p_id: id,
+      p_solucao: solucao,
+    })
 
     if (error) throw error
   },

@@ -1238,8 +1238,8 @@ export default function Manual() {
           number: 6,
           title: 'Aba "Suporte e Melhorias"',
           detail:
-            'Centraliza as ocorrências registradas pelos usuários no botão "Suporte e Melhorias" do Manual do Sistema. A lista exibe nome do usuário, assunto, descrição, data de registro e status (Pendente ou Analisado). Use a busca por nome/assunto/descrição e o filtro de status para localizar ocorrências, e o botão "Marcar como analisado" para encerrar cada uma (ou "Voltar para pendente" para reabri-la).',
-          tip: 'Analise as ocorrências pendentes periodicamente: elas ficam visíveis apenas nesta aba, para Administradores.',
+            'Centraliza as ocorrências registradas pelos usuários no botão "Suporte e Melhorias" do Manual do Sistema. A lista exibe nome do usuário, assunto, descrição, data de registro, status (Pendente ou Analisado) e a solução aplicada, quando houver. Use a busca por nome/assunto/descrição e o filtro de status para localizar ocorrências, e o botão "Marcar como analisado" para encerrar cada uma (ou "Voltar para pendente" para reabri-la). Ao registrar a solução, ela fica gravada na ocorrência e visível nesta aba e no Relatório de Suporte do modal de Relatórios e Histórico, que também oferece o botão "Atualizar ocorrência" para o Administrador escrever a solução aplicada.',
+          tip: 'Analise as ocorrências pendentes periodicamente: elas ficam visíveis apenas nesta aba, para Administradores. Ao resolver uma ocorrência, registre a solução aplicada pelo botão "Atualizar ocorrência" para manter o histórico de atendimento.',
         },
       ],
       rules: [

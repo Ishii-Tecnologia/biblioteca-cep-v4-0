@@ -228,6 +228,17 @@ export function SuporteMelhoriasSpecTab() {
                         {msg.descricao}
                       </p>
                     </div>
+
+                    {msg.solucao_aplicada && (
+                      <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3">
+                        <span className="font-semibold text-emerald-700 uppercase text-[10px] block">
+                          Solução aplicada
+                        </span>
+                        <p className="text-emerald-900 text-xs whitespace-pre-wrap leading-relaxed">
+                          {msg.solucao_aplicada}
+                        </p>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
