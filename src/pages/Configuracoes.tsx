@@ -70,6 +70,7 @@ import { ConfiguracoesParametrosSpecTab } from '@/components/ConfiguracoesParame
 import { FeriadosSpecTab } from '@/components/FeriadosSpecTab'
 import { AuditoriaTransicoesSpecTab } from '@/components/AuditoriaTransicoesSpecTab'
 import { StorageLimpezaSpecTab } from '@/components/StorageLimpezaSpecTab'
+import { SuporteMelhoriasSpecTab } from '@/components/SuporteMelhoriasSpecTab'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -1168,7 +1169,7 @@ export default function Configuracoes() {
 
       <Tabs defaultValue="geral" className="w-full">
         <TabsList
-          className={`grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} bg-muted p-1 w-full mb-6`}
+          className={`grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-6' : 'sm:grid-cols-4'} bg-muted p-1 w-full mb-6`}
         >
           <TabsTrigger value="geral" className="text-xs">
             Parâmetros Gerais
@@ -1185,6 +1186,11 @@ export default function Configuracoes() {
           {isAdmin && (
             <TabsTrigger value="storage" className="text-xs">
               Limpeza do Storage
+            </TabsTrigger>
+          )}
+          {isAdmin && (
+            <TabsTrigger value="suporte" className="text-xs">
+              Suporte e Melhorias
             </TabsTrigger>
           )}
         </TabsList>
@@ -1204,6 +1210,12 @@ export default function Configuracoes() {
         {isAdmin && (
           <TabsContent value="storage">
             <StorageLimpezaSpecTab />
+          </TabsContent>
+        )}
+
+        {isAdmin && (
+          <TabsContent value="suporte">
+            <SuporteMelhoriasSpecTab />
           </TabsContent>
         )}
 

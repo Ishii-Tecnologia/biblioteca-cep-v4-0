@@ -692,6 +692,43 @@ export type Database = {
           },
         ]
       }
+      suporte_mensagens: {
+        Row: {
+          analisado_em: string | null
+          analisado_por: string | null
+          assunto: string
+          criado_em: string
+          descricao: string
+          id: string
+          id_usuario: string
+          nome_usuario: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          analisado_em?: string | null
+          analisado_por?: string | null
+          assunto: string
+          criado_em?: string
+          descricao: string
+          id?: string
+          id_usuario: string
+          nome_usuario: string
+          status?: string
+        }
+        Update: {
+          analisado_em?: string | null
+          analisado_por?: string | null
+          assunto?: string
+          criado_em?: string
+          descricao?: string
+          id?: string
+          id_usuario?: string
+          nome_usuario?: string
+          status?: string
+        }
+        Relationships: []
+      }
       titulo: {
         Row: {
           ano_publicacao: number | null
@@ -791,6 +828,10 @@ export type Database = {
           p_payload?: Json
           p_registro_id: string
         }
+        Returns: undefined
+      }
+      app_registrar_suporte: {
+        Args: { p_assunto: string; p_descricao: string }
         Returns: undefined
       }
       app_user_papel: { Args: Record<PropertyKey, never>; Returns: string }

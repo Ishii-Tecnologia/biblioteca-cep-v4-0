@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react'
+import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
+import { LifeBuoy } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import {
   BookOpen,
@@ -95,6 +97,7 @@ export default function Manual() {
   const [searchFilter, setSearchFilter] = useState('')
   const [activeSectionId, setActiveSectionId] = useState<string>('op-leitores')
   const [mobileTocOpen, setMobileTocOpen] = useState(false)
+  const [suporteOpen, setSuporteOpen] = useState(false)
 
   // Lista de tópicos operacionais
   const operatorTopics: ManualTopic[] = [
@@ -1230,6 +1233,13 @@ export default function Manual() {
             'Organiza o armazenamento de capas de livros. Clique em "Verificar" para listar as capas órfãs (imagens que já não pertencem a nenhum título, como capas de livros excluídos ou versões antigas substituídas no upload), com a quantidade e o espaço que ocupam. A verificação não apaga nada. Para liberar o espaço, clique em "Limpar capas órfãs" e confirme no modal; a exclusão é definitiva. Capas em uso por qualquer título nunca são removidas.',
           tip: 'Execute a verificação antes da limpeza para conferir o que será excluído.',
         },
+        {
+          number: 6,
+          title: 'Aba "Suporte e Melhorias"',
+          detail:
+            'Centraliza as ocorrências registradas pelos usuários no botão "Suporte e Melhorias" do Manual do Sistema. A lista exibe nome do usuário, assunto, descrição, data de registro e status (Pendente ou Analisado). Use a busca por nome/assunto/descrição e o filtro de status para localizar ocorrências, e o botão "Marcar como analisado" para encerrar cada uma (ou "Voltar para pendente" para reabri-la).',
+          tip: 'Analise as ocorrências pendentes periodicamente: elas ficam visíveis apenas nesta aba, para Administradores.',
+        },
       ],
       rules: [
         'A alteração de parâmetros afeta imediatamente as novas transações no sistema.',
@@ -1450,6 +1460,56 @@ Coligação Espírita Progressista (CEP)`,
 
   // Lista de tópicos para Leitores
   const readerTopics: ManualTopic[] = [
+    {
+      id: 'leitor-suporte-melhorias',
+      shortTitle: 'Suporte e Melhorias',
+      title: 'Reportar Sugestão, Erro ou Dúvida ao Administrador (Suporte e Melhorias)',
+      profile: 'leitor',
+      category: 'Conta e Acesso',
+      icon: LifeBuoy,
+      summary:
+        'Como usar o botão "Suporte e Melhorias", no fim do Manual do Sistema, para enviar uma ocorrência (sugestão, erro/falha, dúvida ou outro assunto) ao administrador da biblioteca.',
+      steps: [
+        {
+          number: 1,
+          title: 'Abrir o Manual do Sistema',
+          detail:
+            'Abra o Manual do Sistema pelo menu e role até o fim da página, onde fica o cartão "Precisa de auxílio presencial ou suporte técnico?".',
+        },
+        {
+          number: 2,
+          title: 'Clicar no botão "Suporte e Melhorias"',
+          detail:
+            'O botão abre uma janela com o seu nome de usuário já exibido (somente leitura), um seletor de "Assunto" e uma caixa de texto para a descrição.',
+        },
+        {
+          number: 3,
+          title: 'Escolher o assunto e descrever a ocorrência',
+          detail:
+            'Selecione o assunto entre: Sugestão de melhoria, Erro/Falha, Dúvida ou Outro. Em seguida, escreva a descrição detalhada do ocorrido ou da sua ideia.',
+          tip: 'Assunto e descrição são obrigatórios: o sistema não registra a ocorrência sem eles.',
+        },
+        {
+          number: 4,
+          title: 'Registrar ou Cancelar',
+          detail:
+            'Clique em "Registrar" para gravar a ocorrência para análise do administrador, ou em "Cancelar" para fechar a janela sem gravar nada.',
+        },
+      ],
+      rules: [
+        'O nome do usuário exibido na janela é o da conta logada e não pode ser alterado.',
+        'A ocorrência registrada é visualizada apenas pelo administrador, na aba "Suporte e Melhorias" das Configurações.',
+      ],
+      example: {
+        title: 'Exemplo: sugerindo uma melhoria',
+        context: 'Um leitor percebe que as capas demoram a carregar no celular.',
+        action:
+          'Ele abre o Manual, clica em "Suporte e Melhorias", escolhe o assunto "Sugestão de melhoria" e descreve a situação.',
+        result:
+          'Ao clicar em "Registrar", a janela confirma o envio e fecha. O administrador analisará a ocorrência nas Configurações.',
+        type: 'success',
+      },
+    },
     {
       id: 'leitor-autocadastro',
       shortTitle: 'Criar Conta (Autocadastro)',
@@ -2265,6 +2325,7 @@ Coligação Espírita Progressista (CEP)`,
 
           {/* Card de Ajuda Adicional no Fim */}
           <Card className="bg-gradient-to-r from-slate-900 to-slate-800 text-white border-0 shadow-sm">
+            <SuporteMelhoriasModal open={suporteOpen} onOpenChange={setSuporteOpen} />
             <CardHeader className="pb-3">
               <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-emerald-400" />
@@ -2280,13 +2341,24 @@ Coligação Espírita Progressista (CEP)`,
               <div className="text-xs text-slate-300">
                 Horário de atendimento: Sábados e Domingos durante as reuniões públicas.
               </div>
-              <Button
-                asChild
-                size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-              >
-                <Link to="/">Voltar à Página Inicial</Link>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                  onClick={() => setSuporteOpen(true)}
+                >
+                  <LifeBuoy className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                  Suporte e Melhorias
+                </Button>
+                <Button
+                  asChild
+                  size="sm"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                >
+                  <Link to="/">Voltar à Página Inicial</Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </main>
