@@ -987,7 +987,7 @@ export default function Historico() {
     exportCSV(exportData, 'relatorio_exemplares_por_condicao')
   }
 
-  // Print/Export PDF function for Relatório de Exemplares por Condição
+  // Print/Export PDF function for Relatório de Condição dos Livros
   const handlePrintCondicoes = () => {
     const printWindow = window.open('', '_blank')
     if (!printWindow) {
@@ -1104,7 +1104,7 @@ export default function Historico() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Relatório de Exemplares por Condição - Biblioteca CEP</title>
+          <title>Relatório de Condição dos Livros - Biblioteca CEP</title>
           <style>
             @media print {
               @page { size: landscape; margin: 12mm; }
@@ -1123,7 +1123,7 @@ export default function Historico() {
         <body>
           <div class="header">
             <div>
-              <h1 class="title">Biblioteca CEP - Relatório de Exemplares por Condição</h1>
+              <h1 class="title">Biblioteca CEP - Relatório de Condição dos Livros</h1>
               <div class="subtitle">Listagem de exemplares físicos classificados pela condição de conservação (Ótimo, Bom, Regular, Ruim, Péssimo)</div>
             </div>
             <div class="meta">
@@ -1644,7 +1644,7 @@ export default function Historico() {
     printWindow.document.close()
   }
 
-  // Print/Export PDF function for Títulos e Exemplares
+  // Print/Export PDF function for Livros
   const handlePrintTitulos = () => {
     const printWindow = window.open('', '_blank')
     if (!printWindow) {
@@ -1827,7 +1827,7 @@ export default function Historico() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Relatório de Títulos e Exemplares - Biblioteca CEP</title>
+          <title>Relatório de Livros - Biblioteca CEP</title>
           <style>
             @media print {
               @page { size: landscape; margin: 12mm; }
@@ -1849,7 +1849,7 @@ export default function Historico() {
         <body>
           <div class="header">
             <div>
-              <h1 class="title">Biblioteca CEP - Relatório de Títulos e Exemplares</h1>
+              <h1 class="title">Biblioteca CEP - Relatório de Livros</h1>
               <div class="subtitle">Catálogo de obras registradas, total de exemplares por categoria e detalhamento físico</div>
             </div>
             <div class="meta">
@@ -2472,7 +2472,7 @@ export default function Historico() {
           </TabsTrigger>
           <TabsTrigger value="titulos" className="py-2.5 flex items-center gap-2">
             <Layers className="h-4 w-4" />
-            <span>Títulos e Exemplares</span>
+            <span>Livros</span>
           </TabsTrigger>
           <TabsTrigger value="usuarios" className="py-2.5 flex items-center gap-2">
             <UsersIcon className="h-4 w-4" />
@@ -2484,7 +2484,7 @@ export default function Historico() {
           </TabsTrigger>
           <TabsTrigger value="condicoes" className="py-2.5 flex items-center gap-2">
             <Tag className="h-4 w-4" />
-            <span>Exemplares por Condição</span>
+            <span>Condição dos Livros</span>
           </TabsTrigger>
           <TabsTrigger value="suporte" className="py-2.5 flex items-center gap-2">
             <LifeBuoy className="h-4 w-4" />
@@ -2504,9 +2504,9 @@ export default function Historico() {
               <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                   <CardTitle className="text-xl flex items-center gap-2">
-                    <User className="h-5 w-5 text-primary" />
-                    Relatório de Leitores Cadastrados
-                  </CardTitle>
+                    <Tag className="h-5 w-5 text-primary" />
+                    Relatório de Condição dos Livros
+                  </CardTitle>{' '}
                   <CardDescription className="max-w-xl">
                     Listagem consolidada contendo Nome, E-mail, Telefone, Status de bloqueio, Data
                     de Cadastro e estatísticas de empréstimos (dd/mm/yy).
@@ -3041,7 +3041,7 @@ export default function Historico() {
                     <SelectContent>
                       <SelectItem value="todos">Todos os tipos de operações</SelectItem>
                       <SelectItem value="acervo_geral" className="font-semibold text-emerald-700">
-                        📚 Todas as Ações de Acervo (Títulos e Exemplares)
+                        📚 Todas as Ações de Acervo (Livros)
                       </SelectItem>
                       <SelectItem value="Inclusão de Livro">
                         📖 Inclusão de Livro (Título)
@@ -4107,7 +4107,7 @@ export default function Historico() {
                 <div>
                   <CardTitle className="text-xl flex items-center gap-2">
                     <Tag className="h-5 w-5 text-primary" />
-                    Relatório de Exemplares por Condição
+                    Relatório de Condição dos Livros
                   </CardTitle>
                   <CardDescription className="max-w-xl">
                     Listagem de todos os exemplares físicos agrupados pela condição de conservação

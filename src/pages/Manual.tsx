@@ -832,13 +832,13 @@ export default function Manual() {
           number: 2,
           title: 'Selecionar a Aba do Relatório Desejado',
           detail:
-            'Escolha a aba conforme o tipo de informação que precisa extrair: "Títulos e Exemplares" (catálogo completo de obras do acervo, autor, editora, quantidade e códigos de exemplares físicos), "Auditoria (Logs)" (registro cronológico de todas as ações de operadores), "Leitores" (relação de pessoas cadastradas, telefones e empréstimos), "Usuários" (equipe com permissão de operador ou administrador), "Movimentações" (empréstimos e reservas filtrados por intervalo de datas) ou "Exemplares por Condição" (listagem dos exemplares físicos agrupados pela condição de conservação: Ótimo, Bom, Regular, Ruim e Péssimo, com contagem por grupo) ou "Suporte" (ocorrências registradas pelo botão "Suporte e Melhorias", com nome do usuário, assunto, descrição, data/hora e status Analisado ou Não analisado; disponível somente para administradores).',
+            'Escolha a aba conforme o tipo de informação que precisa extrair: "Livros" (catálogo completo de obras do acervo, autor, editora, quantidade e códigos de exemplares físicos), "Auditoria (Logs)" (registro cronológico de todas as ações de operadores), "Leitores" (relação de pessoas cadastradas, telefones e empréstimos), "Usuários" (equipe com permissão de operador ou administrador), "Movimentações" (empréstimos e reservas filtrados por intervalo de datas) ou "Condição dos Livros" (listagem dos exemplares físicos agrupados pela condição de conservação: Ótimo, Bom, Regular, Ruim e Péssimo, com contagem por grupo) ou "Suporte" (ocorrências registradas pelo botão "Suporte e Melhorias", com nome do usuário, assunto, descrição, data/hora e status Analisado ou Não analisado; disponível somente para administradores).',
         },
         {
           number: 3,
           title: 'Aplicar os Filtros de Busca',
           detail:
-            'Antes de imprimir, utilize os campos de filtro para delimitar o que deve sair na listagem: na aba de Títulos e Exemplares, filtre por Acervo (Todos, Geral ou Diretoria), por Categoria ou digite termos no campo de busca (título, autor ou código). Na aba de Movimentações, use os seletores "De" e "Até" para definir o período desejado.',
+            'Antes de imprimir, utilize os campos de filtro para delimitar o que deve sair na listagem: na aba de Livros, filtre por Acervo (Todos, Geral ou Diretoria), por Categoria ou digite termos no campo de busca (título, autor ou código). Na aba de Movimentações, use os seletores "De" e "Até" para definir o período desejado.',
         },
         {
           number: 4,
@@ -861,12 +861,12 @@ export default function Manual() {
         },
       ],
       rules: [
-        'No relatório de Títulos e Exemplares, as colunas de autor são separadas em "Autor (Médium/Psicografia)" e "Autor Espiritual": quando a obra possui autor espiritual cadastrado, o médium ou psicógrafo aparece em "Autor (Médium/Psicografia)" e o autor espiritual na própria coluna "Autor Espiritual"; quando se trata de obra convencional (sem autor espiritual), o autor convencional é apresentado na coluna "Autor (Médium/Psicografia)". As demais colunas configuráveis são: Código do Título, Título do Livro, Acervo, Categoria, Editora, Qtd. Exemplares e Códigos / Status.',
+        'No relatório de Livros, as colunas de autor são separadas em "Autor (Médium/Psicografia)" e "Autor Espiritual": quando a obra possui autor espiritual cadastrado, o médium ou psicógrafo aparece em "Autor (Médium/Psicografia)" e o autor espiritual na própria coluna "Autor Espiritual"; quando se trata de obra convencional (sem autor espiritual), o autor convencional é apresentado na coluna "Autor (Médium/Psicografia)". As demais colunas configuráveis são: Código do Título, Título do Livro, Acervo, Categoria, Editora, Qtd. Exemplares e Códigos / Status.',
         'Na janela "Colunas na Impressão", ao lado de cada coluna há a marcação de ordenação, que recebe um numeral sequencial começando em 1 até o número máximo de colunas, seguindo a sequência conforme cada coluna é escolhida. Essa sequência define a ordenação do relatório impresso. Se nenhuma coluna for marcada, vale a ordenação padrão.',
         'No relatório de Movimentações por Período, é possível escolher: Tipo de Registro, Data do Evento, Livro / Título, Acervo, Exemplar, Leitor, Status e Detalhes / Previsão.',
         'Nos relatórios de Leitores, Usuários e Logs, cada aba possui sua própria seleção independente de colunas e prioridades de ordenação.',
-        'A aba "Exemplares por Condição" agrupa todos os exemplares físicos do acervo pela condição de conservação — Ótimo, Bom, Regular, Ruim e Péssimo — com o total de exemplares de cada grupo. É possível filtrar por condição, status (Disponível, Emprestado, Manutenção ou Outros) e Acervo (Geral ou Diretoria), além de buscar por código do exemplar, título, autor, categoria ou localização.',
-        'No relatório de Exemplares por Condição, as colunas configuráveis na impressão são: Condição, Código do Exemplar, Título do Livro, Acervo, Autor, Categoria, Localização e Status. Na impressão, os exemplares saem agrupados em blocos por condição, na ordem Ótimo → Péssimo, com o total de cada grupo; também está disponível o botão "Exportar CSV".',
+        'A aba "Condição dos Livros" agrupa todos os exemplares físicos do acervo pela condição de conservação — Ótimo, Bom, Regular, Ruim e Péssimo — com o total de exemplares de cada grupo. É possível filtrar por condição, status (Disponível, Emprestado, Manutenção ou Outros) e Acervo (Geral ou Diretoria), além de buscar por código do exemplar, título, autor, categoria ou localização.',
+        'No relatório de Condição dos Livros, as colunas configuráveis na impressão são: Condição, Código do Exemplar, Título do Livro, Acervo, Autor, Categoria, Localização e Status. Na impressão, os exemplares saem agrupados em blocos por condição, na ordem Ótimo → Péssimo, com o total de cada grupo; também está disponível o botão "Exportar CSV".',
         'A aba "Suporte" do Relatórios e Histórico lista as mensagens registradas pelo "Suporte e Melhorias" (assuntos: Sugestão de melhoria, Melhorias, Erro/Falha, Dúvida e Outro), com total de ocorrências e quantas ainda não foram analisadas. Permite buscar por nome, assunto ou descrição, filtrar por assunto e status, exportar CSV e imprimir/PDF. Por ser dado de suporte, a aba é restrita a administradores: para os demais perfis aparece o aviso de acesso restrito, da mesma forma que a aba de Suporte e Melhorias em Configurações.',
         'Caso a janela de impressão não abra, certifique-se de liberar o bloqueador de pop-ups do navegador para o endereço do sistema.',
       ],
@@ -876,7 +876,7 @@ export default function Manual() {
         context:
           'A diretoria da CEP solicitou uma relação rápida com os títulos, autores e categorias cadastrados na Biblioteca Rino Curti, distinguindo médium e autor espiritual, ordenada primeiramente por Autor Espiritual e em seguida por Título.',
         action:
-          'O operador entra na aba "Títulos e Exemplares" do Histórico, filtra Acervo por "Acervo Diretoria", clica em "Colunas na Impressão", desmarca "Códigos / Status" e "Editora", marca a ordenação da coluna "Autor Espiritual" como 1 e da coluna "Título do Livro" como 2, e clica no botão "Imprimir / PDF".',
+          'O operador entra na aba "Livros" do Histórico, filtra Acervo por "Acervo Diretoria", clica em "Colunas na Impressão", desmarca "Códigos / Status" e "Editora", marca a ordenação da coluna "Autor Espiritual" como 1 e da coluna "Título do Livro" como 2, e clica no botão "Imprimir / PDF".',
         result:
           'O navegador abre a prévia diagramada em folha A4 contendo as colunas escolhidas com a classificação desejada e o totalizador da coleção, permitindo salvar o PDF imediatamente.',
         type: 'success',
