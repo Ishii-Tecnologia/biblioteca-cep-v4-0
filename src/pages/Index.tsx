@@ -31,10 +31,13 @@ import {
   Wrench,
   Briefcase,
   Lock,
+  HelpCircle,
+  LifeBuoy,
 } from 'lucide-react'
 import { BookFormModal } from '@/components/BookFormModal'
 import { LoanModal } from '@/components/LoanModal'
 import { ReserveModal } from '@/components/ReserveModal'
+import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
 
 export default function Index() {
   const { user, isOperadorOrAdmin, isDiretoriaOrAdmin, isAdmin } = useAuth()
@@ -60,6 +63,7 @@ export default function Index() {
   const [bookModalOpen, setBookModalOpen] = useState(false)
   const [loanModalOpen, setLoanModalOpen] = useState(false)
   const [reserveModalOpen, setReserveModalOpen] = useState(false)
+  const [suporteOpen, setSuporteOpen] = useState(false)
 
   const loadData = async () => {
     setLoading(true)
@@ -561,6 +565,46 @@ export default function Index() {
         onOpenChange={setReserveModalOpen}
         onSuccess={loadData}
       />
+
+      {/* Quadro de Ajuda e Suporte — visível a todos os usuários */}
+      <Card className="bg-sky-50 border-sky-200 shadow-sm">
+        <SuporteMelhoriasModal open={suporteOpen} onOpenChange={setSuporteOpen} />
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-sky-900">
+            <HelpCircle className="w-5 h-5 text-sky-600" aria-hidden="true" />
+            Precisa de auxílio presencial ou suporte técnico?
+          </CardTitle>
+          <CardDescription className="text-sky-800/90 text-xs sm:text-sm">
+            A equipe voluntária da Biblioteca da Coligação Espírita Progressista (CEP) está à
+            disposição nos dias de estudo e palestras para orientar sobre retiradas, reservas e
+            consultas.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
+          <div className="text-xs text-sky-800">
+            Horário de atendimento: Sábados e Domingos durante as reuniões públicas.
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"
+              onClick={() => setSuporteOpen(true)}
+            >
+              <LifeBuoy className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Suporte e Melhorias
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-sky-300 text-sky-800 hover:bg-sky-100 text-xs font-semibold"
+            >
+              <Link to="/manual">Abrir Manual do Sistema</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
