@@ -36,10 +36,11 @@ export function SuporteMelhoriasSpecTab() {
       const status = statusFiltro !== 'todos' ? (statusFiltro as SuporteStatus) : undefined
       const data = await SuporteService.listar(filtro, status)
       setMensagens(data)
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Erro ao carregar ocorrências',
-        description: err.message,
+        description:
+          err instanceof Error && err.message ? err.message : 'Tente novamente em instantes.',
         variant: 'destructive',
       })
     } finally {
@@ -62,10 +63,11 @@ export function SuporteMelhoriasSpecTab() {
             ? 'Ocorrência marcada como analisada.'
             : 'Ocorrência devolvida para pendente.',
       })
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Erro ao atualizar ocorrência',
-        description: err.message,
+        description:
+          err instanceof Error && err.message ? err.message : 'Tente novamente em instantes.',
         variant: 'destructive',
       })
     } finally {

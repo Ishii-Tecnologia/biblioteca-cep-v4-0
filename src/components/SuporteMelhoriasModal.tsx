@@ -83,10 +83,11 @@ export function SuporteMelhoriasModal({ open, onOpenChange }: SuporteMelhoriasMo
 
       resetForm()
       onOpenChange(false)
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Erro ao registrar ocorrência',
-        description: err?.message || 'Tente novamente em instantes.',
+        description:
+          err instanceof Error && err.message ? err.message : 'Tente novamente em instantes.',
         variant: 'destructive',
       })
     } finally {
