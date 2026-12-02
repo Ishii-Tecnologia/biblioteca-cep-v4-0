@@ -37,6 +37,7 @@ import {
   History,
   BookmarkCheck,
   ExternalLink,
+  MessageSquareText,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -201,6 +202,8 @@ export default function Configuracoes() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [runningRoutine, setRunningRoutine] = useState(false)
+  const [confirmResetPopupOpen, setConfirmResetPopupOpen] = useState(false)
+  const [resetandoPopup, setResetandoPopup] = useState(false)
   const [exportingGeralCsv, setExportingGeralCsv] = useState(false)
   const [exportingDiretoriaCsv, setExportingDiretoriaCsv] = useState(false)
 
@@ -1139,6 +1142,31 @@ export default function Configuracoes() {
     })
   }
 
+  const handleResetarPopupSuporte = async () => {
+    setResetandoPopup(true)
+    try {
+      const { data, error } = await supabase.rpc('app_resetar_popup_suporte')
+      if (error) throw error
+
+      toast({
+        title: 'Preferência do popup redefinida',
+        description: `A mensagem voltará a aparecer no próximo login de todos os usuários (${
+          data ?? 0
+        } usuário(s) com preferência salva).`,
+        className: 'bg-white text-slate-900 border-slate-200 shadow-lg',
+      })
+      setConfirmResetPopupOpen(false)
+    } catch (err: any) {
+      toast({
+        title: 'Erro ao redefinir preferência',
+        description: err.message || 'Falha ao executar app_resetar_popup_suporte.',
+        variant: 'destructive',
+      })
+    } finally {
+      setResetandoPopup(false)
+    }
+  }
+
   const handleRunOverdueCheck = async () => {
     setRunningRoutine(true)
     try {
@@ -1313,6 +1341,40 @@ export default function Configuracoes() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Card: Popup de Suporte — reset global da preferência (somente Admin) */}
+              {isAdmin && (
+                <Card className="border-slate-200 bg-white shadow-xs">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <MessageSquareText className="w-5 h-5 text-emerald-600" />
+                      Popup "Encontrou um erro ou tem uma sugestão de melhoria?"
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Mensagem exibida automaticamente a cada login, na página Início. Usuários que
+                      marcarem "Não apresentar esta mensagem novamente." param de vê-la. Este
+                      controle não altera preferências individuais: apenas limpa a escolha de TODOS
+                      os usuários para que a mensagem volte a aparecer no próximo login.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex flex-col items-start gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-50"
+                      onClick={() => setConfirmResetPopupOpen(true)}
+                      disabled={resetandoPopup}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                      Limpar preferência de todos os usuários
+                    </Button>
+                    <p className="text-[11px] text-slate-500">
+                      A ação é registrada no log de auditoria (histórico) e não pode ser desfeita —
+                      os usuários que haviam dispensado a mensagem voltarão a vê-la.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Card: Rótulos e Estrutura de Autoria */}
               <Card className="border-slate-200 bg-white shadow-xs">
@@ -3095,6 +3157,26 @@ export default function Configuracoes() {
         variant="destructive"
         loading={deletingAuthor}
         onConfirm={handleExecuteDeleteAuthor}
+      />
+
+      {/* Modal de Confirmação — Reset global da preferência do popup de suporte */}
+      <ConfirmModal
+        open={confirmResetPopupOpen}
+        onOpenChange={setConfirmResetPopupOpen}
+        title="Limpar preferência do popup de suporte"
+        description={
+          <span>
+            A mensagem <strong>"Encontrou um erro ou tem uma sugestão de melhoria?"</strong> voltará
+            a aparecer no próximo login de <strong>todos os usuários</strong>, inclusive de quem
+            havia marcado "Não apresentar esta mensagem novamente.". A ação é registrada no log de
+            auditoria e não pode ser desfeita.
+          </span>
+        }
+        confirmLabel="Sim, limpar para todos"
+        cancelLabel="Cancelar"
+        variant="warning"
+        loading={resetandoPopup}
+        onConfirm={handleResetarPopupSuporte}
       />
     </div>
   )

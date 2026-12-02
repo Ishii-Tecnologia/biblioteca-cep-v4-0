@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { EmprestimosService } from '@/services/emprestimos'
 import { TitulosService, TituloWithStats, TotaisSeparadosPorColecao } from '@/services/titulos'
@@ -39,6 +40,7 @@ import { BookFormModal } from '@/components/BookFormModal'
 import { LoanModal } from '@/components/LoanModal'
 import { ReserveModal } from '@/components/ReserveModal'
 import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
+import { PopupSuporteLogin } from '@/components/PopupSuporteLogin'
 
 export default function Index() {
   const { user, isOperadorOrAdmin, isDiretoriaOrAdmin, isAdmin } = useAuth()
@@ -66,6 +68,30 @@ export default function Index() {
   const [loanModalOpen, setLoanModalOpen] = useState(false)
   const [reserveModalOpen, setReserveModalOpen] = useState(false)
   const [suporteOpen, setSuporteOpen] = useState(false)
+  const [popupSuporteOpen, setPopupSuporteOpen] = useState(false)
+
+  // Popup "Encontrou um erro ou tem uma sugestão de melhoria?" — aparece uma
+  // vez por login, para qualquer usuário autenticado que chegue à Home,
+  // exceto quem marcou "Não apresentar esta mensagem novamente." (flag
+  // persistida em profiles.ocultar_popup_suporte).
+  useEffect(() => {
+    if (!user) return
+    let cancelled = false
+    ;(async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('ocultar_popup_suporte')
+        .eq('id', user.id)
+        .maybeSingle()
+      if (cancelled) return
+      if (!error && data && !data.ocultar_popup_suporte) {
+        setPopupSuporteOpen(true)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
 
   const loadData = async () => {
     setLoading(true)
@@ -564,6 +590,7 @@ export default function Index() {
         onSuccess={loadData}
         categories={[]}
       />
+      <PopupSuporteLogin open={popupSuporteOpen} onOpenChange={setPopupSuporteOpen} />
       <LoanModal open={loanModalOpen} onOpenChange={setLoanModalOpen} onSuccess={loadData} />
       <ReserveModal
         open={reserveModalOpen}
