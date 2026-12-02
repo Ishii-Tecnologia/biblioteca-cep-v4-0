@@ -2,6 +2,8 @@
 
 /* CHANGE THE FONT BELOW TO WHATEVER YOU WANT */
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+/* Fonte arredondada usada apenas no popup de suporte pós-login (PopupSuporteLogin) */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
