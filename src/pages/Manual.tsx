@@ -1251,9 +1251,9 @@ export default function Manual() {
         },
         {
           number: 7,
-          title: 'Campo "Horário de Atendimento (quadro de ajuda)"',
+          title: 'Campo "Horário de atendimento"',
           detail:
-            'Define o texto exibido após "Horário de atendimento:" no quadro de ajuda do fim da Página Inicial e do Manual do Sistema (por exemplo: "Sábados e Domingos durante as reuniões públicas"). O campo aceita texto livre e fica no card "Configuração Geral da Biblioteca". Ao salvar, o novo texto aparece para todos os usuários no quadro de ajuda; se ficar vazio, o quadro exibe apenas o traço (—).',
+            'Define o texto exibido após "Horário de atendimento:" no quadro de ajuda do fim da Página Inicial e do Manual do Sistema (por exemplo: "Sábados e Domingos durante as reuniões públicas"). O campo aceita texto livre e fica na aba "Parâmetros Gerais" das Configurações, no card "Configuração Geral da Biblioteca", logo abaixo do nome da biblioteca. Ao salvar, o novo texto aparece para todos os usuários no quadro de ajuda; se ficar vazio, o quadro exibe apenas o traço (—).',
           tip: 'Mantenha o texto curto (uma linha). Ele é carregado na Página Inicial de todos os perfis, inclusive leitores.',
         },
       ],

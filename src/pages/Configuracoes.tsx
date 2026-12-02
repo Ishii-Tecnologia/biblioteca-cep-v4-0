@@ -178,7 +178,7 @@ const DEFAULT_PARAMS = {
   },
   horario_atendimento: {
     defaultValue: '',
-    label: 'Horário de Atendimento (quadro de ajuda)',
+    label: 'Horário de atendimento',
     description:
       'Texto exibido após "Horário de atendimento:" no quadro de ajuda da página inicial. Deixe vazio para mostrar apenas o traço.',
     type: 'text' as const,
@@ -1251,10 +1251,11 @@ export default function Configuracoes() {
                 <CardHeader className="pb-4">
                   <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <Building2 className="w-5 h-5 text-emerald-600" />
-                    Identificação da Unidade
+                    Configuração Geral da Biblioteca
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Informações visíveis aos usuários e nas emissões do sistema.
+                    Identificação da unidade, nome visível aos usuários e horário de atendimento
+                    exibido no quadro de ajuda.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
