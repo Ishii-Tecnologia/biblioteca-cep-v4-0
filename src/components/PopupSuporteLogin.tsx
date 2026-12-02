@@ -10,12 +10,13 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
+import suporteIcone from '@/assets/suporteicone-97c7c.jpg'
 
 /**
  * Popup exibido automaticamente uma vez por login, ao chegar à página inicial.
- * Recria visualmente (HTML/CSS/SVG) o card de referência: fundo azul bem claro,
- * card branco arredondado com sombra suave, ícone de balão de fala com lápis,
- * divider e rodapé com ícone de documento.
+ * Recria visualmente (HTML/CSS) o card de referência: fundo azul bem claro,
+ * card branco arredondado com sombra suave, imagem do balão de fala com lápis
+ * (anexo do usuário) à esquerda do texto, divider e rodapé com ícone de documento.
  *
  * O checkbox "Não apresentar esta mensagem novamente." persiste por usuário na
  * coluna profiles.ocultar_popup_suporte (RLS: cada usuário grava só a própria linha).
@@ -104,41 +105,23 @@ export function PopupSuporteLogin({ open, onOpenChange }: PopupSuporteLoginProps
         {/* Corpo do card recriado */}
         <div className="rounded-2xl bg-gradient-to-br from-sky-100/70 via-blue-50 to-sky-100/40 p-4 sm:p-6">
           <div className="rounded-xl bg-white shadow-md ring-1 ring-slate-100 px-5 py-6 sm:px-8 sm:py-8">
-            {/* Cabeçalho: ícone + título */}
+            {/* Cabeçalho: imagem do balão com lápis (à esquerda) + textos (à direita) */}
             <div className="flex items-start gap-4 sm:gap-5">
-              {/* Balão de fala azul com lápis amarelo (SVG desenhado) */}
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 64 64"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 mt-1"
-              >
-                {/* Balão de fala */}
-                <path
-                  d="M8 14c0-3.3 2.7-6 6-6h26c3.3 0 6 2.7 6 6v16c0 3.3-2.7 6-6 6H22l-8 8v-8h0c-3.3 0-6-2.7-6-6V14Z"
-                  fill="#5BA7F7"
-                />
-                {/* Linhas de texto dentro do balão */}
-                <rect x="14" y="14" width="24" height="3" rx="1.5" fill="#FFFFFF" />
-                <rect x="14" y="21" width="24" height="3" rx="1.5" fill="#FFFFFF" />
-                <rect x="14" y="28" width="16" height="3" rx="1.5" fill="#FFFFFF" />
-                {/* Lápis */}
-                <g transform="rotate(45 44 38)">
-                  <rect x="41" y="18" width="7" height="26" rx="1" fill="#3B82F6" />
-                  <rect x="41" y="14" width="7" height="5" rx="1" fill="#F6C445" />
-                  <path d="M41 44h7l-3.5 6L41 44Z" fill="#F6C445" />
-                  <path d="M42.9 47.4 44 50l1.1-2.6h-2.2Z" fill="#374151" />
-                </g>
-              </svg>
+              {/* Balão de fala azul com lápis (imagem enviada pelo usuário) */}
+              <img
+                src={suporteIcone}
+                alt=""
+                width={96}
+                height={96}
+                className="shrink-0 mt-1 h-16 w-16 sm:h-24 sm:w-24 object-contain"
+              />
 
               <div className="min-w-0">
-                <h2 className="text-xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#123B70]">
+                <h2 className="text-[20px] font-bold leading-snug tracking-tight text-[#123B70]">
                   Encontrou um erro ou tem uma sugestão de melhoria?
                 </h2>
-                <p className="mt-2 text-base sm:text-xl font-bold text-slate-600">
-                  Registre ao final da página Início.
+                <p className="mt-2 text-sm sm:text-base text-slate-600">
+                  Faça seu registro no final da página &quot;Inicio&quot; do menu principal.
                 </p>
               </div>
             </div>
