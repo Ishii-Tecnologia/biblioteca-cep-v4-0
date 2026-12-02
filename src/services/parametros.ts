@@ -93,6 +93,15 @@ export async function getEmailLiberacaoTemplates(): Promise<{
   return { titulo, mensagem }
 }
 
+export async function getHorarioAtendimento(): Promise<string> {
+  const { data } = await supabase
+    .from('parametros')
+    .select('valor')
+    .eq('chave', 'horario_atendimento')
+    .maybeSingle()
+  return data?.valor?.trim() || ''
+}
+
 export const ParametrosService = {
   async getAll() {
     const { data, error } = await supabase.from('parametros').select('*')

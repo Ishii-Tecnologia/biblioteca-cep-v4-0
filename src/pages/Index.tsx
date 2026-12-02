@@ -7,6 +7,7 @@ import {
   getPrazoEmprestimoDias,
   getMaxRenovacoes,
   getPrazoRenovacaoDias,
+  getHorarioAtendimento,
 } from '@/services/parametros'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -59,6 +60,7 @@ export default function Index() {
   const [prazoDias, setPrazoDias] = useState<number>(15)
   const [maxRenovacoes, setMaxRenovacoes] = useState<number>(1)
   const [prazoRenovacaoDias, setPrazoRenovacaoDias] = useState<number>(15)
+  const [horarioAtendimento, setHorarioAtendimento] = useState<string>('')
 
   const [bookModalOpen, setBookModalOpen] = useState(false)
   const [loanModalOpen, setLoanModalOpen] = useState(false)
@@ -69,14 +71,16 @@ export default function Index() {
     setLoading(true)
     try {
       // Visitantes anônimos não carregam métricas de leitores e empréstimos
-      const [dashboardStats, colStats, books, prazo, maxRenov, prazoRenov] = await Promise.all([
-        EmprestimosService.getDashboardMetrics(Boolean(isOperadorOrAdmin)),
-        TitulosService.getTotaisDetalhadosPorColecao().catch(() => null),
-        TitulosService.getAll('', 'all', true),
-        getPrazoEmprestimoDias(),
-        getMaxRenovacoes(),
-        getPrazoRenovacaoDias(),
-      ])
+      const [dashboardStats, colStats, books, prazo, maxRenov, prazoRenov, horario] =
+        await Promise.all([
+          EmprestimosService.getDashboardMetrics(Boolean(isOperadorOrAdmin)),
+          TitulosService.getTotaisDetalhadosPorColecao().catch(() => null),
+          TitulosService.getAll('', 'all', true),
+          getPrazoEmprestimoDias(),
+          getMaxRenovacoes(),
+          getPrazoRenovacaoDias(),
+          getHorarioAtendimento().catch(() => ''),
+        ])
       setStats(dashboardStats)
       if (colStats) {
         setColecoesStats(colStats)
@@ -85,6 +89,7 @@ export default function Index() {
       setPrazoDias(prazo)
       setMaxRenovacoes(maxRenov)
       setPrazoRenovacaoDias(prazoRenov)
+      setHorarioAtendimento(horario)
     } catch (e) {
       console.error('Error loading dashboard:', e)
     } finally {
@@ -572,17 +577,17 @@ export default function Index() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-sky-900">
             <HelpCircle className="w-5 h-5 text-sky-600" aria-hidden="true" />
-            Precisa de auxílio presencial ou suporte técnico?
+            Pensou em algo ou encontrou uma falha?
           </CardTitle>
           <CardDescription className="text-sky-800/90 text-xs sm:text-sm">
             A equipe voluntária da Biblioteca da Coligação Espírita Progressista (CEP) está à
-            disposição nos dias de estudo e palestras para orientar sobre retiradas, reservas e
-            consultas.
+            disposição para melhorar sua experiência na Biblioteca. Utilize o botão [Suporte e
+            Melhorias] para mandar suas sugestões ou ocorrências de falhas.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
           <div className="text-xs text-sky-800">
-            Horário de atendimento: Sábados e Domingos durante as reuniões públicas.
+            Horário de atendimento: {horarioAtendimento || '—'}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button

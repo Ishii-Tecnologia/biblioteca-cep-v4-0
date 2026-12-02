@@ -176,6 +176,13 @@ const DEFAULT_PARAMS = {
       'Título do e-mail disparado para o leitor quando um exemplar reservado fica pronto para retirada.',
     type: 'text' as const,
   },
+  horario_atendimento: {
+    defaultValue: '',
+    label: 'Horário de Atendimento (quadro de ajuda)',
+    description:
+      'Texto exibido após "Horário de atendimento:" no quadro de ajuda da página inicial. Deixe vazio para mostrar apenas o traço.',
+    type: 'text' as const,
+  },
   email_liberacao_mensagem: {
     defaultValue:
       'Olá {nome_do_leitor},\n\nTemos uma ótima notícia! O livro "{titulo_do_livro}" que você reservou já está disponível para retirada na Biblioteca CEP.\n\nVocê tem até o dia {data_limite_retirada} ({prazo_retirada_dias_uteis} dias úteis) para comparecer e realizar o empréstimo.\n\nApós esse prazo, a reserva será cancelada e o exemplar será liberado para o próximo leitor da fila.\n\nAtenciosamente,\nEquipe Biblioteca CEP',
@@ -280,6 +287,9 @@ export default function Configuracoes() {
   const [emailLiberacaoTitulo, setEmailLiberacaoTitulo] = useState(
     DEFAULT_PARAMS.email_liberacao_titulo.defaultValue,
   )
+  const [horarioAtendimento, setHorarioAtendimento] = useState(
+    DEFAULT_PARAMS.horario_atendimento.defaultValue,
+  )
   const [emailLiberacaoMensagem, setEmailLiberacaoMensagem] = useState(
     DEFAULT_PARAMS.email_liberacao_mensagem.defaultValue,
   )
@@ -380,6 +390,9 @@ export default function Configuracoes() {
 
         if (paramMap.has('email_liberacao_titulo')) {
           setEmailLiberacaoTitulo(paramMap.get('email_liberacao_titulo')!)
+        }
+        if (paramMap.has('horario_atendimento')) {
+          setHorarioAtendimento(paramMap.get('horario_atendimento')!)
         }
 
         if (paramMap.has('email_liberacao_mensagem')) {
@@ -1067,6 +1080,11 @@ export default function Configuracoes() {
         ).trim(),
         descricao: DEFAULT_PARAMS.email_liberacao_mensagem.description,
       },
+      {
+        chave: 'horario_atendimento',
+        valor: String(horarioAtendimento).trim(),
+        descricao: DEFAULT_PARAMS.horario_atendimento.description,
+      },
     ]
 
     try {
@@ -1112,6 +1130,7 @@ export default function Configuracoes() {
     setLimiteMaximoFilaEspera(DEFAULT_PARAMS.limite_maximo_fila_espera.defaultValue)
     setEmailLiberacaoTitulo(DEFAULT_PARAMS.email_liberacao_titulo.defaultValue)
     setEmailLiberacaoMensagem(DEFAULT_PARAMS.email_liberacao_mensagem.defaultValue)
+    setHorarioAtendimento(DEFAULT_PARAMS.horario_atendimento.defaultValue)
 
     toast({
       title: 'Valores padrão restaurados no formulário',
@@ -1262,6 +1281,33 @@ export default function Configuracoes() {
                     />
                     <p className="text-[11px] text-slate-500">
                       {DEFAULT_PARAMS.nome_biblioteca.description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <Label
+                        htmlFor="horario_atendimento"
+                        className="text-xs font-semibold text-slate-700"
+                      >
+                        {DEFAULT_PARAMS.horario_atendimento.label}
+                      </Label>
+                      <span className="text-[11px] text-slate-400 font-mono">
+                        chave: horario_atendimento
+                      </span>
+                    </div>
+                    <Input
+                      id="horario_atendimento"
+                      type="text"
+                      value={horarioAtendimento}
+                      onChange={(e) => setHorarioAtendimento(e.target.value)}
+                      disabled={!isAdmin || saving}
+                      placeholder="Ex.: Sábados e Domingos durante as reuniões públicas"
+                      className="text-sm font-medium"
+                      autoComplete="off"
+                    />
+                    <p className="text-[11px] text-slate-500">
+                      {DEFAULT_PARAMS.horario_atendimento.description}
                     </p>
                   </div>
                 </CardContent>

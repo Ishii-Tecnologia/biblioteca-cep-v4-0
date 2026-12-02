@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
 import { LifeBuoy } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
@@ -55,6 +55,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Link } from 'react-router-dom'
 import { ManualResponseTemplate } from '@/components/ManualResponseTemplate'
+import { getHorarioAtendimento } from '@/services/parametros'
 
 interface StepItem {
   number: number
@@ -98,6 +99,13 @@ export default function Manual() {
   const [activeSectionId, setActiveSectionId] = useState<string>('op-leitores')
   const [mobileTocOpen, setMobileTocOpen] = useState(false)
   const [suporteOpen, setSuporteOpen] = useState(false)
+  const [horarioAtendimento, setHorarioAtendimento] = useState('')
+
+  useEffect(() => {
+    getHorarioAtendimento()
+      .then(setHorarioAtendimento)
+      .catch(() => setHorarioAtendimento(''))
+  }, [])
 
   // Lista de tópicos operacionais
   const operatorTopics: ManualTopic[] = [
@@ -1241,10 +1249,18 @@ export default function Manual() {
             'Centraliza as ocorrências registradas pelos usuários no botão "Suporte e Melhorias" do Manual do Sistema. A lista exibe nome do usuário, assunto, descrição, data de registro, status (Pendente ou Analisado) e a solução aplicada, quando houver. Use a busca por nome/assunto/descrição e o filtro de status para localizar ocorrências, e o botão "Marcar como analisado" para encerrar cada uma (ou "Voltar para pendente" para reabri-la). Ao registrar a solução, ela fica gravada na ocorrência e visível nesta aba e no Relatório de Suporte do modal de Relatórios e Histórico, que também oferece o botão "Atualizar ocorrência" para o Administrador escrever a solução aplicada.',
           tip: 'Analise as ocorrências pendentes periodicamente: elas ficam visíveis apenas nesta aba, para Administradores. Ao resolver uma ocorrência, registre a solução aplicada pelo botão "Atualizar ocorrência" para manter o histórico de atendimento.',
         },
+        {
+          number: 7,
+          title: 'Campo "Horário de Atendimento (quadro de ajuda)"',
+          detail:
+            'Define o texto exibido após "Horário de atendimento:" no quadro de ajuda do fim da Página Inicial e do Manual do Sistema (por exemplo: "Sábados e Domingos durante as reuniões públicas"). O campo aceita texto livre e fica no card "Configuração Geral da Biblioteca". Ao salvar, o novo texto aparece para todos os usuários no quadro de ajuda; se ficar vazio, o quadro exibe apenas o traço (—).',
+          tip: 'Mantenha o texto curto (uma linha). Ele é carregado na Página Inicial de todos os perfis, inclusive leitores.',
+        },
       ],
       rules: [
         'A alteração de parâmetros afeta imediatamente as novas transações no sistema.',
         'Sábado é dia normal de atendimento na CEP e é contabilizado no prazo de retirada de 4 dias úteis.',
+        'O texto do campo "Horário de Atendimento" alimenta o quadro de ajuda da Página Inicial, que agora convida o usuário a usar o botão "Suporte e Melhorias" para enviar sugestões ou ocorrências de falhas.',
       ],
       example: {
         title: 'Exemplo: Início do ano novo e marcação de feriados',
@@ -1475,7 +1491,7 @@ Coligação Espírita Progressista (CEP)`,
           number: 1,
           title: 'Abrir o Manual do Sistema',
           detail:
-            'Abra o Manual do Sistema pelo menu e role até o fim da página, onde fica o cartão "Precisa de auxílio presencial ou suporte técnico?".',
+            'Abra o Manual do Sistema (ou o fim da Página Inicial) e localize o quadro de ajuda "Pensou em algo ou encontrou uma falha?".',
         },
         {
           number: 2,
@@ -2330,17 +2346,17 @@ Coligação Espírita Progressista (CEP)`,
             <CardHeader className="pb-3">
               <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-emerald-400" />
-                Precisa de auxílio presencial ou suporte técnico?
+                Pensou em algo ou encontrou uma falha?
               </CardTitle>
               <CardDescription className="text-slate-300 text-xs sm:text-sm">
                 A equipe voluntária da Biblioteca da Coligação Espírita Progressista (CEP) está à
-                disposição nos dias de estudo e palestras para orientar sobre retiradas, reservas e
-                consultas.
+                disposição para melhorar sua experiência na Biblioteca. Utilize o botão [Suporte e
+                Melhorias] para mandar suas sugestões ou ocorrências de falhas.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
               <div className="text-xs text-slate-300">
-                Horário de atendimento: Sábados e Domingos durante as reuniões públicas.
+                Horário de atendimento: {horarioAtendimento || '—'}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
