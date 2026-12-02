@@ -121,7 +121,10 @@ export function PopupSuporteLogin({ open, onOpenChange }: PopupSuporteLoginProps
                   Encontrou um erro ou tem uma sugestão de melhoria?
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-slate-600">
-                  Faça seu registro no final da página &quot;Inicio&quot; do menu principal.
+                  <span className="block">
+                    Faça seu registro no final da página &quot;Inicio&quot; .
+                  </span>
+                  <span className="block">Utilize o botão [Suporte e Melhorias]</span>
                 </p>
               </div>
             </div>

@@ -73,9 +73,19 @@ export default function Index() {
   // Popup "Encontrou um erro ou tem uma sugestão de melhoria?" — aparece uma
   // vez por login, para qualquer usuário autenticado que chegue à Home,
   // exceto quem marcou "Não apresentar esta mensagem novamente." (flag
-  // persistida em profiles.ocultar_popup_suporte).
+  // persistida em profiles.ocultar_popup_suporte). A marca de "já exibido"
+  // fica em sessionStorage, ligada ao user.id e ao last_sign_in_at: muda a
+  // cada novo login, mas não nas renovações de token nem na navegação interna.
   useEffect(() => {
     if (!user) return
+    const chaveVisto = `popup_suporte_visto:${user.id}:${user.last_sign_in_at ?? ''}`
+    let jaExibido = false
+    try {
+      jaExibido = sessionStorage.getItem(chaveVisto) === '1'
+    } catch {
+      jaExibido = false
+    }
+    if (jaExibido) return
     let cancelled = false
     ;(async () => {
       const { data, error } = await supabase
@@ -85,13 +95,18 @@ export default function Index() {
         .maybeSingle()
       if (cancelled) return
       if (!error && data && !data.ocultar_popup_suporte) {
+        try {
+          sessionStorage.setItem(chaveVisto, '1')
+        } catch {
+          // Sem sessionStorage o popup pode reaparecer na navegação interna
+        }
         setPopupSuporteOpen(true)
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [user?.id])
+  }, [user?.id, user?.last_sign_in_at])
 
   const loadData = async () => {
     setLoading(true)
