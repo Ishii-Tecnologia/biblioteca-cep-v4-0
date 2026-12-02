@@ -132,7 +132,7 @@ export function PopupSuporteLogin({ open, onOpenChange }: PopupSuporteLoginProps
                       alt="Suporte e Melhorias"
                       width={120}
                       height={23}
-                      className="inline-block max-w-full h-[1.25em] sm:h-[1.4em] w-auto align-middle object-contain rounded-[4px] -mt-[2px]"
+                      className="inline-block max-w-full h-[1.6em] sm:h-[1.9em] w-auto align-middle object-contain rounded-[4px] -mt-[2px]"
                     />
                   </span>
                 </p>
