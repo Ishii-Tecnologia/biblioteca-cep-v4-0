@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
 import suporteIcone from '@/assets/suporteicone-97c7c.jpg'
+import botaoSuporteImg from '@/assets/botao-b7c57.jpg'
 
 /**
  * Popup exibido automaticamente uma vez por login, ao chegar à página inicial.
@@ -122,9 +123,18 @@ export function PopupSuporteLogin({ open, onOpenChange }: PopupSuporteLoginProps
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-slate-600">
                   <span className="block">
-                    Faça seu registro no final da página &quot;Inicio&quot; .
+                    Faça seu registro no final da página &quot;Inicio&quot;
                   </span>
-                  <span className="block">Utilize o botão [Suporte e Melhorias]</span>
+                  <span className="block">
+                    Utilize o botão{' '}
+                    <img
+                      src={botaoSuporteImg}
+                      alt="Suporte e Melhorias"
+                      width={120}
+                      height={23}
+                      className="inline-block max-w-full h-[1.25em] sm:h-[1.4em] w-auto align-middle object-contain rounded-[4px] -mt-[2px]"
+                    />
+                  </span>
                 </p>
               </div>
             </div>
