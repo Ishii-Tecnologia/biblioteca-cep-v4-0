@@ -2,23 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { useToast } from '@/hooks/use-toast'
-import { SUPORTE_ASSUNTOS, SuporteMensagem, SuporteService } from '@/services/suporte'
+import { SUPORTE_ASSUNTOS, SuporteMensagem } from '@/services/suporte'
 import { formatDateTime } from '@/lib/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Select,
   SelectContent,
@@ -35,16 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import {
-  Download,
-  LifeBuoy,
-  Loader2,
-  Lock,
-  PenLine,
-  Printer,
-  RefreshCw,
-  Search,
-} from 'lucide-react'
+import { Download, LifeBuoy, Lock, Printer, RefreshCw, Search } from 'lucide-react'
 
 const STATUS_LABEL: Record<string, string> = {
   pendente: 'Não analisado',
@@ -91,10 +72,6 @@ export function RelatorioSuporte() {
   const [busca, setBusca] = useState('')
   const [assuntoFiltro, setAssuntoFiltro] = useState<string>('todos')
   const [statusFiltro, setStatusFiltro] = useState<string>('todos')
-  const [dialogoAberto, setDialogoAberto] = useState(false)
-  const [ocorrenciaEmEdicao, setOcorrenciaEmEdicao] = useState<SuporteMensagem | null>(null)
-  const [solucaoTexto, setSolucaoTexto] = useState('')
-  const [salvando, setSalvando] = useState(false)
 
   async function carregar() {
     try {
@@ -154,53 +131,6 @@ export function RelatorioSuporte() {
     `Assunto: ${assuntoFiltro === 'todos' ? 'todos' : assuntoFiltro}`,
     `Status: ${statusFiltro === 'todos' ? 'todos' : statusLabel(statusFiltro)}`,
   ].join(' · ')
-
-  function abrirDialogoAtualizacao(m: SuporteMensagem) {
-    setOcorrenciaEmEdicao(m)
-    setSolucaoTexto(m.solucao_aplicada || '')
-    setDialogoAberto(true)
-  }
-
-  function fecharDialogo() {
-    if (salvando) return
-    setDialogoAberto(false)
-  }
-
-  async function salvarSolucao() {
-    if (!ocorrenciaEmEdicao) return
-    const solucao = solucaoTexto.trim()
-    if (!solucao) return
-
-    try {
-      setSalvando(true)
-      await SuporteService.atualizarSolucao(ocorrenciaEmEdicao.id, solucao)
-      setMensagens((prev) =>
-        prev.map((m) =>
-          m.id === ocorrenciaEmEdicao.id
-            ? {
-                ...m,
-                status: 'analisado',
-                solucao_aplicada: solucao,
-                analisado_em: new Date().toISOString(),
-              }
-            : m,
-        ),
-      )
-      toast({ title: 'Solução aplicada registrada e ocorrência marcada como analisada.' })
-      setDialogoAberto(false)
-      setOcorrenciaEmEdicao(null)
-      setSolucaoTexto('')
-    } catch (err: unknown) {
-      toast({
-        title: 'Erro ao atualizar ocorrência',
-        description:
-          err instanceof Error && err.message ? err.message : 'Tente novamente em instantes.',
-        variant: 'destructive',
-      })
-    } finally {
-      setSalvando(false)
-    }
-  }
 
   function exportarCsv() {
     const cabecalho = ['Data/hora', 'Usuário', 'Assunto', 'Descrição', 'Status', 'Solução aplicada']
@@ -450,35 +380,16 @@ export function RelatorioSuporte() {
                       {m.descricao || '-'}
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        <Badge
-                          variant="outline"
-                          className={
-                            m.status === 'analisado'
-                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                              : 'border-amber-300 bg-amber-50 text-amber-800'
-                          }
-                        >
-                          {statusLabel(m.status)}
-                        </Badge>
-                        <TooltipProvider delayDuration={200}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-7 w-7 text-muted-foreground hover:text-primary"
-                                aria-label={`Atualizar ocorrência de ${m.nome_usuario || 'usuário'}`}
-                                onClick={() => abrirDialogoAtualizacao(m)}
-                              >
-                                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Atualizar ocorrência</TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
+                      <Badge
+                        variant="outline"
+                        className={
+                          m.status === 'analisado'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                            : 'border-amber-300 bg-amber-50 text-amber-800'
+                        }
+                      >
+                        {statusLabel(m.status)}
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-xs whitespace-pre-wrap max-w-md">
                       {m.solucao_aplicada ? (
@@ -494,70 +405,6 @@ export function RelatorioSuporte() {
           </div>
         )}
       </CardContent>
-
-      <Dialog open={dialogoAberto} onOpenChange={(o) => !o && fecharDialogo()}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Atualizar ocorrência</DialogTitle>
-            <DialogDescription>
-              Registre a solução aplicada; a ocorrência será marcada como analisada.
-            </DialogDescription>
-          </DialogHeader>
-
-          {ocorrenciaEmEdicao && (
-            <div className="space-y-4">
-              <div className="rounded-lg border bg-muted/30 p-3 text-sm space-y-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase text-muted-foreground">
-                      Usuário
-                    </p>
-                    <p className="font-medium">{ocorrenciaEmEdicao.nome_usuario || '-'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase text-muted-foreground">
-                      Assunto
-                    </p>
-                    <p>{ocorrenciaEmEdicao.assunto || '-'}</p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase text-muted-foreground">
-                    Descrição
-                  </p>
-                  <p className="whitespace-pre-wrap">{ocorrenciaEmEdicao.descricao || '-'}</p>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="suporte-solucao-aplicada">Solução aplicada</Label>
-                <Textarea
-                  id="suporte-solucao-aplicada"
-                  value={solucaoTexto}
-                  onChange={(e) => setSolucaoTexto(e.target.value)}
-                  placeholder="Descreva a solução aplicada na ocorrência..."
-                  rows={5}
-                  className="resize-y"
-                />
-              </div>
-            </div>
-          )}
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" onClick={fecharDialogo} disabled={salvando}>
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              onClick={salvarSolucao}
-              disabled={salvando || solucaoTexto.trim() === ''}
-            >
-              {salvando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              Salvar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   )
 }
