@@ -78,4 +78,14 @@ export const SuporteService = {
 
     if (error) throw error
   },
+
+  /**
+   * Exclui a ocorrência de forma definitiva (remove a linha de suporte_mensagens).
+   * Somente Administrador (validado pela RPC security definer); grava log no histórico.
+   */
+  async excluir(id: string): Promise<void> {
+    const { error } = await supabase.rpc('app_excluir_suporte', { p_id: id })
+
+    if (error) throw error
+  },
 }

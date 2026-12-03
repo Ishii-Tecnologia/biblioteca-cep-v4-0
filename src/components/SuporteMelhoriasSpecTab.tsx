@@ -14,7 +14,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { formatDateBR } from '@/lib/utils'
-import { CheckCircle2, LifeBuoy, Loader2, RefreshCw, Search } from 'lucide-react'
+import { SuporteSolucaoModal } from '@/components/SuporteSolucaoModal'
+import { ConfirmModal } from '@/components/ConfirmModal'
+import { CheckCircle2, LifeBuoy, Loader2, RefreshCw, Search, Trash2 } from 'lucide-react'
 
 export function SuporteMelhoriasSpecTab() {
   const { toast } = useToast()
@@ -23,6 +25,9 @@ export function SuporteMelhoriasSpecTab() {
   const [busca, setBusca] = useState('')
   const [statusFiltro, setStatusFiltro] = useState<string>('todos')
   const [processandoId, setProcessandoId] = useState<string | null>(null)
+  const [solucaoAlvo, setSolucaoAlvo] = useState<SuporteMensagem | null>(null)
+  const [excluirAlvo, setExcluirAlvo] = useState<SuporteMensagem | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
 
   useEffect(() => {
     carregar()
@@ -72,6 +77,45 @@ export function SuporteMelhoriasSpecTab() {
       })
     } finally {
       setProcessandoId(null)
+    }
+  }
+
+  function handleSolucaoSalva(id: string, solucao: string) {
+    setMensagens((prev) =>
+      prev.map((m) =>
+        m.id === id
+          ? {
+              ...m,
+              status: 'analisado',
+              solucao_aplicada: solucao,
+              analisado_em: new Date().toISOString(),
+            }
+          : m,
+      ),
+    )
+    setSolucaoAlvo(null)
+    toast({ title: 'Ocorrência marcada como analisada.' })
+  }
+
+  async function excluirChamado() {
+    if (!excluirAlvo) return
+    const alvo = excluirAlvo
+
+    try {
+      setExcluindo(true)
+      await SuporteService.excluir(alvo.id)
+      setMensagens((prev) => prev.filter((m) => m.id !== alvo.id))
+      setExcluirAlvo(null)
+      toast({ title: 'Ocorrência excluída.' })
+    } catch (err: unknown) {
+      toast({
+        title: 'Erro ao excluir ocorrência',
+        description:
+          err instanceof Error && err.message ? err.message : 'Tente novamente em instantes.',
+        variant: 'destructive',
+      })
+    } finally {
+      setExcluindo(false)
     }
   }
 
@@ -188,7 +232,9 @@ export function SuporteMelhoriasSpecTab() {
                           variant={msg.status === 'pendente' ? 'default' : 'outline'}
                           size="sm"
                           className="h-8 text-xs"
-                          onClick={() => marcarAnalisado(msg)}
+                          onClick={() =>
+                            msg.status === 'pendente' ? setSolucaoAlvo(msg) : marcarAnalisado(msg)
+                          }
                           disabled={processandoId === msg.id}
                         >
                           {processandoId === msg.id ? (
@@ -201,6 +247,17 @@ export function SuporteMelhoriasSpecTab() {
                           ) : (
                             'Voltar para pendente'
                           )}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                          aria-label={`Excluir ocorrência de ${msg.nome_usuario}`}
+                          onClick={() => setExcluirAlvo(msg)}
+                          disabled={processandoId === msg.id || excluindo}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
@@ -246,6 +303,25 @@ export function SuporteMelhoriasSpecTab() {
           )}
         </CardContent>
       </Card>
+
+      <SuporteSolucaoModal
+        mensagem={solucaoAlvo}
+        onClose={() => setSolucaoAlvo(null)}
+        onSalvo={handleSolucaoSalva}
+      />
+
+      <ConfirmModal
+        open={excluirAlvo !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto && !excluindo) setExcluirAlvo(null)
+        }}
+        title="Excluir ocorrência?"
+        description="A ocorrência será removida definitivamente da listagem de suporte. Esta ação não pode ser desfeita."
+        confirmLabel="Excluir"
+        variant="destructive"
+        loading={excluindo}
+        onConfirm={excluirChamado}
+      />
     </div>
   )
 }
