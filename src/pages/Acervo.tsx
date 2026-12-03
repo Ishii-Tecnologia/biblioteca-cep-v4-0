@@ -1122,17 +1122,19 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                    {/* Botão de Solicitação de Livro (Pré-reserva) */}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs border-blue-400 bg-blue-50 text-blue-900 hover:bg-blue-100 font-medium gap-1 shadow-2xs"
-                      onClick={() => handleOpenSolicitacao(book)}
-                      title="Solicitar livro (pré-reserva) com validação pelo operador"
-                    >
-                      <BookmarkCheck className="w-3.5 h-3.5 text-blue-700" />
-                      Solicitar Livro
-                    </Button>
+                    {/* Botão de Solicitação de Livro (Pré-reserva) — oculto para visitantes não logados */}
+                    {user && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-xs border-blue-400 bg-blue-50 text-blue-900 hover:bg-blue-100 font-medium gap-1 shadow-2xs"
+                        onClick={() => handleOpenSolicitacao(book)}
+                        title="Solicitar livro (pré-reserva) com validação pelo operador"
+                      >
+                        <BookmarkCheck className="w-3.5 h-3.5 text-blue-700" />
+                        Solicitar Livro
+                      </Button>
+                    )}
 
                     {hasAvailable ? (
                       canManage ? (

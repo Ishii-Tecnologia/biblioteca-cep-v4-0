@@ -35,6 +35,7 @@ import {
   Lock,
   HelpCircle,
   LifeBuoy,
+  UserPlus,
 } from 'lucide-react'
 import { BookFormModal } from '@/components/BookFormModal'
 import { LoanModal } from '@/components/LoanModal'
@@ -613,37 +614,64 @@ export default function Index() {
         onSuccess={loadData}
       />
 
-      {/* Quadro de Ajuda e Suporte — visível a todos os usuários */}
-      <Card className="bg-sky-50 border-sky-200 shadow-sm">
-        <SuporteMelhoriasModal open={suporteOpen} onOpenChange={setSuporteOpen} />
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-sky-900">
-            <HelpCircle className="w-5 h-5 text-sky-600" aria-hidden="true" />
-            Pensou em algo ou encontrou uma falha?
-          </CardTitle>
-          <CardDescription className="text-sky-800/90 text-xs sm:text-sm">
-            A equipe voluntária da Biblioteca da Coligação Espírita Progressista (CEP) está à
-            disposição para melhorar sua experiência na Biblioteca. Utilize o botão [Suporte e
-            Melhorias] para mandar suas sugestões ou ocorrências de falhas.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
-          <div className="text-xs text-sky-800">
-            Horário de atendimento: {horarioAtendimento || '—'}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      {/* Quadro de Ajuda e Suporte (logado) / Convite ao cadastro (visitante) */}
+      {user ? (
+        <Card className="bg-sky-50 border-sky-200 shadow-sm">
+          <SuporteMelhoriasModal open={suporteOpen} onOpenChange={setSuporteOpen} />
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-sky-900">
+              <HelpCircle className="w-5 h-5 text-sky-600" aria-hidden="true" />
+              Pensou em algo ou encontrou uma falha?
+            </CardTitle>
+            <CardDescription className="text-sky-800/90 text-xs sm:text-sm">
+              A equipe voluntária da Biblioteca da Coligação Espírita Progressista (CEP) está à
+              disposição para melhorar sua experiência na Biblioteca. Utilize o botão [Suporte e
+              Melhorias] para mandar suas sugestões ou ocorrências de falhas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
+            <div className="text-xs text-sky-800">
+              Horário de atendimento: {horarioAtendimento || '—'}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"
+                onClick={() => setSuporteOpen(true)}
+              >
+                <LifeBuoy className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                Suporte e Melhorias
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="bg-sky-50 border-sky-200 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-sky-900">
+              <UserPlus className="w-5 h-5 text-sky-600" aria-hidden="true" />
+              Deseja se cadastrar na Biblioteca da CEP?
+            </CardTitle>
+            <CardDescription className="text-sky-800/90 text-xs sm:text-sm">
+              Venha estudar o espiritismo conosco e tenha acesso aos nossos títulos e muito mais!
+              Vamos crescer e aprender juntos!
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-end gap-2 pt-0">
             <Button
-              type="button"
+              asChild
               size="sm"
               className="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"
-              onClick={() => setSuporteOpen(true)}
             >
-              <LifeBuoy className="w-4 h-4 mr-1.5" aria-hidden="true" />
-              Suporte e Melhorias
+              <Link to="/login">
+                <UserPlus className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                Entrar / Cadastrar
+              </Link>
             </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
