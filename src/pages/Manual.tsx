@@ -1471,7 +1471,70 @@ Se tiver dúvidas, responda a este e-mail ou procure a equipe da biblioteca, cit
 Atenciosamente,
 [nome e função de quem responde]
 Biblioteca [Cecília Braga / Rino Curti]
-Coligação Espírita Progressista (CEP)`,
+`,
+    },
+    {
+      id: 'op-suporte-melhorias',
+      shortTitle: 'Suporte e Melhorias',
+      title: 'Suporte e Melhorias: Registro de Ocorrências e Análise pelo Administrador',
+      profile: 'operador',
+      category: 'Administração e Sistema',
+      icon: LifeBuoy,
+      screenUrl: '/configuracoes',
+      screenButtonText: 'Abrir Configurações do Sistema',
+      summary:
+        'Como todo usuário logado registra sugestões, melhorias, erros/falhas e dúvidas, e como o Administrador analisa, registra a solução aplicada, exclui e consulta essas ocorrências.',
+      prerequisites: [
+        'Estar logado em qualquer perfil (Administrador, Operador, Operador de Diretoria ou Leitor) para registrar uma ocorrência.',
+        'Estar logado como Administrador para analisar, excluir e consultar as ocorrências nas Configurações.',
+      ],
+      steps: [
+        {
+          number: 1,
+          title: 'Abrir o botão "Suporte e Melhorias"',
+          detail:
+            'Use o botão "Suporte e Melhorias" no quadro "Pensou em algo ou encontrou uma falha?", ao final da Página Inicial ou do Manual do Sistema.',
+        },
+        {
+          number: 2,
+          title: 'Preencher a ocorrência',
+          detail:
+            'A janela mostra o nome do usuário logado (preenchido automaticamente). Escolha o assunto no seletor (inclui "Melhorias", "Erro/Falha", "Dúvida" e "Outro") e descreva a situação na caixa de texto.',
+          tip: 'Assunto e descrição são obrigatórios: campos vazios não são aceitos.',
+        },
+        {
+          number: 3,
+          title: 'Registrar ou cancelar',
+          detail:
+            'Clique em "Registrar" para gravar a ocorrência, com a identificação de quem registrou e a data e hora do registro. Clique em "Cancelar" para fechar a janela sem gravar.',
+        },
+        {
+          number: 4,
+          title: 'Analisar a ocorrência (Administrador)',
+          detail:
+            'Em Configurações do Sistema, abra a aba "Suporte e Melhorias". Clique em "Marcar como analisado" para abrir a janela de "Solução aplicada", edite o texto e salve: a ocorrência é gravada com a solução e marcada como Analisado.',
+        },
+        {
+          number: 5,
+          title: 'Excluir uma ocorrência (Administrador)',
+          detail:
+            'Na mesma aba, use o botão de lixeira da ocorrência e confirme a exclusão na janela de confirmação.',
+          tip: 'A aba "Suporte e Melhorias" fica visível somente para o Administrador, e a exclusão também é protegida no banco de dados.',
+        },
+        {
+          number: 6,
+          title: 'Consultar o relatório',
+          detail:
+            'Em Relatórios e Histórico (/historico), abra a aba "Suporte". O relatório é somente leitura: traz busca, filtros, totais, a coluna "Solução aplicada", exportação em CSV e impressão/PDF.',
+        },
+      ],
+      rules: [
+        'Qualquer usuário logado pode registrar ocorrências; visitantes deslogados não veem o botão.',
+        'O relatório em /historico não permite editar nem excluir ocorrências: a análise é feita apenas pela aba das Configurações.',
+        'Ao efetuar login, um popup lembra de usar o "Suporte e Melhorias". O usuário pode marcar "Não apresentar esta mensagem novamente", escolha gravada para o próprio usuário.',
+        'O Administrador pode reexibir o popup para todos em Configurações → Parâmetros Gerais, card "Popup de Suporte e Melhorias", limpando a escolha de todos.',
+        'O texto de horário de atendimento exibido no quadro da Página Inicial é configurado em Configurações → Parâmetros Gerais, card "Configuração Geral da Biblioteca", campo "Horário de atendimento".',
+      ],
     },
   ]
 
