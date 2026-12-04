@@ -85,26 +85,28 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const [loansCount, reservesCount, allReservas] = await Promise.all([
+      const [loansCount, reservesCount, activeReservas] = await Promise.all([
         isOperadorOrAdmin ? EmprestimosService.countActive() : Promise.resolve(0),
         isOperadorOrAdmin ? ReservasService.countActive() : Promise.resolve(0),
-        isOperadorOrAdmin ? ReservasService.getAll('all').catch(() => []) : Promise.resolve([]),
+        isOperadorOrAdmin
+          ? ReservasService.getActiveCountersItems().catch(() => [])
+          : Promise.resolve([]),
         refreshLeitoresPendentes(),
       ])
       setEmprestimosAtivos(loansCount)
       setReservasAtivas(reservesCount)
 
       // Verificar reservas prontas para retirada
-      const readyForPickup = allReservas.filter((r) => r.status_reserva === 'Pronta para Retirada')
+      const readyForPickup = activeReservas.filter(
+        (r) => r.status_reserva === 'Pronta para Retirada',
+      )
       if (readyForPickup.length > 0) {
         setHasReadyForPickupAlert(true)
       }
 
       // Verificar mudanças na posição da fila comparando com snapshot salvo no storage local
       try {
-        const activeItems = allReservas.filter(
-          (r) => r.status_reserva === 'Ativa' || r.status_reserva === 'Pronta para Retirada',
-        )
+        const activeItems = activeReservas
         const currentSnapshot: Record<number, { pos: number; status: string }> = {}
         activeItems.forEach((item) => {
           currentSnapshot[item.id_reserva] = {

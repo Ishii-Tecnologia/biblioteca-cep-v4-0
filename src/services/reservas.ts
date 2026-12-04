@@ -346,6 +346,42 @@ export const ReservasService = {
   },
 
   /**
+   * Busca leve das reservas ativas/prontas apenas com os campos mínimos
+   * necessários para os contadores/alertas do cabeçalho (sem baixar a tabela
+   * inteira nem enriquecer com joins). posicao_fila é calculada igual a
+   * enrichReservations: posição na fila do título, ordenada por ordem_fila e
+   * data_reserva.
+   */
+  async getActiveCountersItems(): Promise<
+    { id_reserva: number; id_titulo: string; status_reserva: string; posicao_fila: number }[]
+  > {
+    const { data, error } = await (supabase.from('reserva') as any)
+      .select('id_reserva, id_titulo, status_reserva, ordem_fila, data_reserva')
+      .in('status_reserva', ['Ativa', 'Pronta para Retirada'])
+      .order('ordem_fila', { ascending: true })
+      .order('data_reserva', { ascending: true })
+
+    if (error) throw error
+
+    const queueByTitulo: Record<string, { id_reserva: number }[]> = {}
+    for (const item of (data || []) as any[]) {
+      if (!queueByTitulo[item.id_titulo]) queueByTitulo[item.id_titulo] = []
+      queueByTitulo[item.id_titulo].push(item)
+    }
+
+    return ((data || []) as any[]).map((item) => {
+      const queue = queueByTitulo[item.id_titulo] || []
+      const idx = queue.findIndex((q) => q.id_reserva === item.id_reserva)
+      return {
+        id_reserva: item.id_reserva,
+        id_titulo: item.id_titulo,
+        status_reserva: item.status_reserva,
+        posicao_fila: idx !== -1 ? idx + 1 : 1,
+      }
+    })
+  },
+
+  /**
    * Conta reservas ativas pendentes para badge no cabeçalho
    */
   async countActive(): Promise<number> {
