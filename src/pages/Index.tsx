@@ -127,7 +127,7 @@ export default function Index() {
       if (colStats) {
         setColecoesStats(colStats)
       }
-      setRecentBooks(books.slice(0, 8))
+      setRecentBooks((books ?? []).slice(0, 8))
       setPrazoDias(prazo)
       setMaxRenovacoes(maxRenov)
       setPrazoRenovacaoDias(prazoRenov)
