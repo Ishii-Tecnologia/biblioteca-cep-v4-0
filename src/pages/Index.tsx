@@ -38,7 +38,7 @@ import {
 } from 'lucide-react'
 import { BookFormModal } from '@/components/BookFormModal'
 import { LoanModal } from '@/components/LoanModal'
-import { ReserveModal } from '@/components/ReserveModal'
+
 import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
 
 export default function Index() {
@@ -65,7 +65,7 @@ export default function Index() {
 
   const [bookModalOpen, setBookModalOpen] = useState(false)
   const [loanModalOpen, setLoanModalOpen] = useState(false)
-  const [reserveModalOpen, setReserveModalOpen] = useState(false)
+
   const [suporteOpen, setSuporteOpen] = useState(false)
   // O popup "Encontrou um erro ou tem uma sugestão de melhoria?" também passou
   // para o nível global da aplicação — ver PopupSuporteGlobal (montado em
@@ -146,12 +146,14 @@ export default function Index() {
               </Button>
             ) : user ? (
               <Button
-                onClick={() => setReserveModalOpen(true)}
+                asChild
                 variant="outline"
                 className="bg-emerald-900/40 text-white border-emerald-400/40 hover:bg-emerald-800/60 font-semibold gap-2"
               >
-                <BookmarkCheck className="w-4 h-4 text-emerald-300" />
-                Fazer Reserva
+                <Link to="/acervo" title="Escolha o livro no acervo e clique em Solicitar Livro">
+                  <BookmarkCheck className="w-4 h-4 text-emerald-300" />
+                  Solicitar Livro
+                </Link>
               </Button>
             ) : null}
 
@@ -572,11 +574,6 @@ export default function Index() {
         categories={[]}
       />
       <LoanModal open={loanModalOpen} onOpenChange={setLoanModalOpen} onSuccess={loadData} />
-      <ReserveModal
-        open={reserveModalOpen}
-        onOpenChange={setReserveModalOpen}
-        onSuccess={loadData}
-      />
 
       {/* Quadro de Ajuda e Suporte (logado) / Convite ao cadastro (visitante) */}
       {user ? (
