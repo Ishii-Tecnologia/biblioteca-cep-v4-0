@@ -178,7 +178,7 @@ export function PopupReservaRejeitada({
 
               <div className="min-w-0">
                 <h2 className="text-[20px] font-bold leading-snug tracking-tight text-[#123B70]">
-                  Sua reserva foi rejeitada
+                  Informativo do Sistema:
                 </h2>
 
                 {rejeicoes.length === 0 ? (
