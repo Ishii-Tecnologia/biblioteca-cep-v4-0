@@ -29,6 +29,9 @@ import { formatDateTime } from '@/lib/utils'
  * O botão de lixeira exclui definitivamente a mensagem do leitor (DELETE na
  * pre_reserva, com confirmação prévia) — ela deixa de existir e nunca mais
  * reaparece.
+ *
+ * Quando a lista chega vazia (ex.: todas excluídas, ou corrida entre abrir o
+ * popup e carregar), exibe o estado vazio "Nenhuma mensagem até o momento!".
  */
 
 interface PopupReservaRejeitadaProps {
@@ -177,50 +180,62 @@ export function PopupReservaRejeitada({
                 <h2 className="text-[20px] font-bold leading-snug tracking-tight text-[#123B70]">
                   Sua reserva foi rejeitada
                 </h2>
-                <p className="mt-1 text-sm sm:text-base text-slate-600">
-                  {rejeicoes.length > 1
-                    ? `${rejeicoes.length} solicitações de reserva foram rejeitadas:`
-                    : 'A solicitação de reserva abaixo foi rejeitada:'}
-                </p>
 
-                <ul className="mt-3 space-y-3">
-                  {rejeicoes.map((r) => (
-                    <li
-                      key={r.id}
-                      className="rounded-lg bg-slate-50 ring-1 ring-slate-100 px-3 py-2.5 text-sm flex items-start justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-semibold text-slate-800">
-                          Livro: <span className="font-normal">{r.tituloLivro}</span>
-                        </p>
-                        <p className="mt-0.5 text-slate-600">
-                          <span className="font-semibold text-slate-800">Motivo:</span> {r.motivo}
-                        </p>
-                        {r.dataValidacao && (
-                          <p className="mt-0.5 text-xs text-slate-400">
-                            Rejeitada em {formatDateTime(r.dataValidacao)}
-                          </p>
-                        )}
-                        {r.lidaConfirmada && (
-                          <p className="mt-0.5 text-xs text-emerald-600 font-medium">
-                            Leitura confirmada
-                            {r.lidaEm ? ` em ${formatDateTime(r.lidaEm)}` : ''}
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setIdParaExcluir(r.id)}
-                        aria-label={`Excluir mensagem sobre ${r.tituloLivro}`}
-                        title="Excluir mensagem"
-                        disabled={salvando || excluindo}
-                        className="shrink-0 rounded-full p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {rejeicoes.length === 0 ? (
+                  // Estado vazio (ex.: todas excluídas ou corrida entre abrir o
+                  // popup e carregar a lista): mensagem amigável no lugar da lista.
+                  <p className="mt-4 text-center text-sm italic text-slate-400">
+                    Nenhuma mensagem até o momento!
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-1 text-sm sm:text-base text-slate-600">
+                      {rejeicoes.length > 1
+                        ? `${rejeicoes.length} solicitações de reserva foram rejeitadas:`
+                        : 'A solicitação de reserva abaixo foi rejeitada:'}
+                    </p>
+
+                    <ul className="mt-3 space-y-3">
+                      {rejeicoes.map((r) => (
+                        <li
+                          key={r.id}
+                          className="rounded-lg bg-slate-50 ring-1 ring-slate-100 px-3 py-2.5 text-sm flex items-start justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-800">
+                              Livro: <span className="font-normal">{r.tituloLivro}</span>
+                            </p>
+                            <p className="mt-0.5 text-slate-600">
+                              <span className="font-semibold text-slate-800">Motivo:</span>{' '}
+                              {r.motivo}
+                            </p>
+                            {r.dataValidacao && (
+                              <p className="mt-0.5 text-xs text-slate-400">
+                                Rejeitada em {formatDateTime(r.dataValidacao)}
+                              </p>
+                            )}
+                            {r.lidaConfirmada && (
+                              <p className="mt-0.5 text-xs text-emerald-600 font-medium">
+                                Leitura confirmada
+                                {r.lidaEm ? ` em ${formatDateTime(r.lidaEm)}` : ''}
+                              </p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIdParaExcluir(r.id)}
+                            aria-label={`Excluir mensagem sobre ${r.tituloLivro}`}
+                            title="Excluir mensagem"
+                            disabled={salvando || excluindo}
+                            className="shrink-0 rounded-full p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
           </div>
