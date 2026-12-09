@@ -28,6 +28,7 @@ import {
   Briefcase,
   HelpCircle,
 } from 'lucide-react'
+import { SinoReservaRejeitada } from '@/components/SinoReservaRejeitada'
 import { ChangeOwnPasswordModal } from '@/components/ChangeOwnPasswordModal'
 import { EditOwnPhotoModal } from '@/components/EditOwnPhotoModal'
 import { Button } from '@/components/ui/button'
@@ -334,8 +335,9 @@ export default function Layout({ children }: LayoutProps) {
               })}
             </nav>
 
-            {/* Right actions: User menu or login */}
+            {/* Right actions: bell + user menu or login */}
             <div className="flex items-center gap-3">
+              <SinoReservaRejeitada />
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

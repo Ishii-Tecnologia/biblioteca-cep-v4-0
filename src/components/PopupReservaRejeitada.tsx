@@ -1,0 +1,194 @@
+import { useEffect, useState } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
+import { useToast } from '@/hooks/use-toast'
+import { PreReservasService, RejeicaoReserva } from '@/services/pre-reservas'
+import { formatDateTime } from '@/lib/utils'
+
+/**
+ * Popup que apresenta ao leitor a mensagem de rejeição da sua reserva
+ * (pré-reserva rejeitada pelo operador). Segue o padrão visual dos popups
+ * existentes (PopupSuporteLogin / PopupEmprestimosAtraso): cartão branco
+ * arredondado sobre fundo escurecido, título em destaque em azul-marinho
+ * (#123B70) e Nunito herdada do app.
+ *
+ * O checkbox "Confirmo a leitura desta mensagem." grava a confirmação no
+ * banco (pre_reserva.lida_confirmada / lida_em) — persiste entre logins.
+ */
+
+interface PopupReservaRejeitadaProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  rejeicoes: RejeicaoReserva[]
+  onConfirmado?: () => void
+}
+
+export function PopupReservaRejeitada({
+  open,
+  onOpenChange,
+  rejeicoes,
+  onConfirmado,
+}: PopupReservaRejeitadaProps) {
+  const { toast } = useToast()
+  const [confirmouLeitura, setConfirmouLeitura] = useState(false)
+  const [salvando, setSalvando] = useState(false)
+
+  // Reinicia o checkbox a cada abertura
+  useEffect(() => {
+    if (open) setConfirmouLeitura(false)
+  }, [open])
+
+  const confirmarLeitura = async () => {
+    if (!confirmouLeitura || salvando) return
+    setSalvando(true)
+    const ok = await PreReservasService.confirmarLeitura(rejeicoes.map((r) => r.id))
+    setSalvando(false)
+    if (ok) {
+      onOpenChange(false)
+      onConfirmado?.()
+    } else {
+      toast({
+        title: 'Confirmação não registrada',
+        description: 'Não foi possível registrar a confirmação de leitura. Tente novamente.',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Fecha sem gravar: a mensagem volta a ser apresentada nos próximos
+        // logins até o leitor confirmar a leitura.
+        onOpenChange(next)
+      }}
+    >
+      <DialogContent
+        className="max-w-[600px] w-[calc(100%-2rem)] rounded-2xl border-0 bg-white p-0 shadow-xl overflow-hidden focus:outline-none"
+        aria-describedby={undefined}
+      >
+        <DialogHeader className="sr-only">
+          <DialogTitle>Reserva rejeitada</DialogTitle>
+          <DialogDescription>
+            Mensagem sobre a rejeição da sua solicitação de reserva.
+          </DialogDescription>
+        </DialogHeader>
+
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          aria-label="Fechar popup"
+          className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+
+        {/* Corpo do card, no padrão dos popups existentes */}
+        <div className="rounded-2xl bg-gradient-to-br from-sky-100/70 via-blue-50 to-sky-100/40 p-4 sm:p-6">
+          <div className="rounded-xl bg-white shadow-md ring-1 ring-slate-100 px-5 py-6 sm:px-8 sm:py-7">
+            <div className="flex items-start gap-4">
+              {/* Sino em azul-marinho, no lugar da imagem do popup de suporte */}
+              <div
+                className="shrink-0 mt-1 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#123B70]/10"
+                aria-hidden="true"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-7 w-7 sm:h-8 sm:w-8 text-[#123B70]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+              </div>
+
+              <div className="min-w-0">
+                <h2 className="text-[20px] font-bold leading-snug tracking-tight text-[#123B70]">
+                  Sua reserva foi rejeitada
+                </h2>
+                <p className="mt-1 text-sm sm:text-base text-slate-600">
+                  {rejeicoes.length > 1
+                    ? `${rejeicoes.length} solicitações de reserva foram rejeitadas:`
+                    : 'A solicitação de reserva abaixo foi rejeitada:'}
+                </p>
+
+                <ul className="mt-3 space-y-3">
+                  {rejeicoes.map((r) => (
+                    <li
+                      key={r.id}
+                      className="rounded-lg bg-slate-50 ring-1 ring-slate-100 px-3 py-2.5 text-sm"
+                    >
+                      <p className="font-semibold text-slate-800">
+                        Livro: <span className="font-normal">{r.tituloLivro}</span>
+                      </p>
+                      <p className="mt-0.5 text-slate-600">
+                        <span className="font-semibold text-slate-800">Motivo:</span> {r.motivo}
+                      </p>
+                      {r.dataValidacao && (
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          Rejeitada em {formatDateTime(r.dataValidacao)}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Checkbox de confirmação de leitura + botão */}
+        <div className="border-t border-slate-100 bg-white px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <label
+            htmlFor="confirmar-leitura-rejeicao"
+            className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none"
+          >
+            <Checkbox
+              id="confirmar-leitura-rejeicao"
+              checked={confirmouLeitura}
+              onCheckedChange={(v) => setConfirmouLeitura(v === true)}
+              disabled={salvando}
+            />
+            Confirmo a leitura desta mensagem.
+          </label>
+          <Button
+            type="button"
+            size="sm"
+            className="bg-[#123B70] hover:bg-[#0e2f5a] text-white text-xs font-semibold"
+            onClick={confirmarLeitura}
+            disabled={!confirmouLeitura || salvando}
+          >
+            {salvando ? 'Registrando…' : 'Confirmar leitura'}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
