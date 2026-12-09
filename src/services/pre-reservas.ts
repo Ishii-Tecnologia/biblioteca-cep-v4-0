@@ -19,6 +19,8 @@ export interface PreReserva {
 
 /**
  * Rejeição (ou cancelamento) de pré-reserva que vira mensagem para o leitor.
+ * Depois de confirmada a leitura (lida_confirmada = true) a mensagem continua
+ * listada no popup, sem nova confirmação, até o leitor excluí-la (DELETE).
  * Cancelamentos pedidos pelo próprio leitor (motivo padrão
  * "Cancelamento do leitor" gravado pela RPC cancelar_pre_reserva) NÃO viram
  * aviso: o leitor já sabe deles.
@@ -29,6 +31,7 @@ export interface RejeicaoReserva {
   motivo: string
   dataValidacao: string | null
   lidaConfirmada: boolean
+  lidaEm?: string | null
 }
 
 export interface PreReservaDetailed extends PreReserva {
@@ -181,21 +184,23 @@ export const PreReservasService = {
   },
 
   /**
-   * Rejeições ainda não lidas pelo leitor logado (sino de aviso + popup).
-   * A RLS de pre_reserva garante que o leitor vê somente as próprias linhas;
-   * a chamada é filtrada também por leitor_id quando conhecido, por reforço.
+   * Rejeições não excluídas pelo leitor logado (sino de aviso + popup),
+   * lidas ou não: a mensagem confirmada continua acessível e apagável
+   * (lidaConfirmada indica se já foi lida). A RLS de pre_reserva garante
+   * que o leitor vê somente as próprias linhas; a chamada é filtrada também
+   * por leitor_id quando conhecido, por reforço.
    */
   async getRejeicoesNaoLidas(leitorId?: number): Promise<RejeicaoReserva[]> {
     try {
       let query = supabase
         .from('pre_reserva')
         .select(
-          'id, livro_id, motivo_rejeicao, data_validacao, lida_confirmada, titulo:titulo!pre_reserva_livro_id_fkey(titulo_de_livro)',
+          'id, livro_id, motivo_rejeicao, data_validacao, lida_confirmada, lida_em, titulo:titulo!pre_reserva_livro_id_fkey(titulo_de_livro)',
         )
         .eq('status', 'REJEITADO')
-        .eq('lida_confirmada', false)
         .neq('motivo_rejeicao', 'Cancelamento do leitor')
         .order('data_validacao', { ascending: false, nullsFirst: false })
+        .order('id', { ascending: false })
 
       if (leitorId) {
         query = query.eq('leitor_id', leitorId)
@@ -203,7 +208,7 @@ export const PreReservasService = {
 
       const { data, error } = await query
       if (error) {
-        console.warn('Erro ao consultar rejeições de pré-reserva não lidas:', error)
+        console.warn('Erro ao consultar rejeições de pré-reserva do leitor:', error)
         return []
       }
 
@@ -212,10 +217,11 @@ export const PreReservasService = {
         tituloLivro: row.titulo?.titulo_de_livro || row.livro_id,
         motivo: row.motivo_rejeicao || 'Rejeitado pelo operador.',
         dataValidacao: row.data_validacao || null,
-        lidaConfirmada: false,
+        lidaConfirmada: row.lida_confirmada === true,
+        lidaEm: row.lida_em || null,
       }))
     } catch (e) {
-      console.warn('Erro ao consultar rejeições de pré-reserva não lidas:', e)
+      console.warn('Erro ao consultar rejeições de pré-reserva do leitor:', e)
       return []
     }
   },

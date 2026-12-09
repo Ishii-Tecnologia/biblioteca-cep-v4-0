@@ -23,8 +23,8 @@ import { formatDateTime } from '@/lib/utils'
  *
  * O checkbox "Confirmo a leitura desta mensagem." grava a confirmação no
  * banco (pre_reserva.lida_confirmada / lida_em) — persiste entre logins. A
- * mensagem permanece gravada: após confirmada, o sino zera e o popup não
- * volta a pedir confirmação nos próximos logins.
+ * mensagem confirmada permanece listada (e apagável pela lixeira), mas NÃO
+ * volta a pedir confirmação — aparece como "Leitura confirmada".
  *
  * O botão de lixeira exclui definitivamente a mensagem do leitor (DELETE na
  * pre_reserva, com confirmação prévia) — ela deixa de existir e nunca mais
@@ -52,6 +52,9 @@ export function PopupReservaRejeitada({
   const [idParaExcluir, setIdParaExcluir] = useState<number | null>(null)
   const [excluindo, setExcluindo] = useState(false)
 
+  // Mensagens já confirmadas não pedem nova confirmação; só as não lidas
+  // participam do checkbox "Confirmo a leitura desta mensagem."
+  const naoLidas = rejeicoes.filter((r) => !r.lidaConfirmada)
   const mensagemParaExcluir = rejeicoes.find((r) => r.id === idParaExcluir) || null
 
   // Reinicia o checkbox a cada abertura
@@ -61,8 +64,9 @@ export function PopupReservaRejeitada({
 
   const confirmarLeitura = async () => {
     if (!confirmouLeitura || salvando) return
+    if (!naoLidas.length) return
     setSalvando(true)
-    const ok = await PreReservasService.confirmarLeitura(rejeicoes.map((r) => r.id))
+    const ok = await PreReservasService.confirmarLeitura(naoLidas.map((r) => r.id))
     setSalvando(false)
     if (ok) {
       onOpenChange(false)
@@ -197,6 +201,12 @@ export function PopupReservaRejeitada({
                             Rejeitada em {formatDateTime(r.dataValidacao)}
                           </p>
                         )}
+                        {r.lidaConfirmada && (
+                          <p className="mt-0.5 text-xs text-emerald-600 font-medium">
+                            Leitura confirmada
+                            {r.lidaEm ? ` em ${formatDateTime(r.lidaEm)}` : ''}
+                          </p>
+                        )}
                       </div>
                       <button
                         type="button"
@@ -216,29 +226,40 @@ export function PopupReservaRejeitada({
           </div>
         </div>
 
-        {/* Checkbox de confirmação de leitura + botão */}
+        {/* Checkbox de confirmação de leitura + botão (apenas para não lidas;
+            mensagem já confirmada não solicita nova confirmação) */}
         <div className="border-t border-slate-100 bg-white px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <label
-            htmlFor="confirmar-leitura-rejeicao"
-            className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none"
-          >
-            <Checkbox
-              id="confirmar-leitura-rejeicao"
-              checked={confirmouLeitura}
-              onCheckedChange={(v) => setConfirmouLeitura(v === true)}
-              disabled={salvando}
-            />
-            Confirmo a leitura desta mensagem.
-          </label>
-          <Button
-            type="button"
-            size="sm"
-            className="bg-[#123B70] hover:bg-[#0e2f5a] text-white text-xs font-semibold"
-            onClick={confirmarLeitura}
-            disabled={!confirmouLeitura || salvando}
-          >
-            {salvando ? 'Registrando…' : 'Confirmar leitura'}
-          </Button>
+          {naoLidas.length > 0 ? (
+            <>
+              <label
+                htmlFor="confirmar-leitura-rejeicao"
+                className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none"
+              >
+                <Checkbox
+                  id="confirmar-leitura-rejeicao"
+                  checked={confirmouLeitura}
+                  onCheckedChange={(v) => setConfirmouLeitura(v === true)}
+                  disabled={salvando}
+                />
+                {rejeicoes.length > 1
+                  ? `Confirmo a leitura das ${naoLidas.length} mensagem(ns) ainda não lida(s).`
+                  : 'Confirmo a leitura desta mensagem.'}
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                className="bg-[#123B70] hover:bg-[#0e2f5a] text-white text-xs font-semibold"
+                onClick={confirmarLeitura}
+                disabled={!confirmouLeitura || salvando}
+              >
+                {salvando ? 'Registrando…' : 'Confirmar leitura'}
+              </Button>
+            </>
+          ) : (
+            <p className="text-xs text-slate-500">
+              Todas as mensagens já tiveram a leitura confirmada. Você pode excluí-las pela lixeira.
+            </p>
+          )}
         </div>
 
         {/* Confirmação simples antes de excluir (padrão das confirmações do app) */}
