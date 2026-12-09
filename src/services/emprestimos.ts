@@ -362,8 +362,11 @@ export const EmprestimosService = {
     }
 
     const res = typeof data === 'string' ? JSON.parse(data) : data
-    if (res && res.sucesso === false) {
-      throw new Error(res.mensagem || res.error || 'Erro ao realizar empréstimo.')
+    // A RPC emprestar_exemplar responde com a chave 'success' (não 'sucesso'):
+    // sem este check, uma recusa da RPC (ex.: exemplar indisponível) era tratada
+    // como sucesso e nenhum empréstimo era gravado — bug do botão "Novo Empréstimo".
+    if (res && (res.sucesso === false || res.success === false)) {
+      throw new Error(res.mensagem || res.message || res.error || 'Erro ao realizar empréstimo.')
     }
 
     // Se o RPC funcionou, buscar nome do leitor e registrar no histórico da tabela public.historico
