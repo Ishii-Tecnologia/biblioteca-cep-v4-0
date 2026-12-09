@@ -796,24 +796,21 @@ export default function Emprestimos() {
                         </Button>
                       )}
 
-                      <Button
-                        size="sm"
-                        disabled={isLoadingThis}
-                        onClick={() => handleReturn(loan)}
-                        className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium gap-1.5 shadow-sm"
-                        title={
-                          isLiberadoAuto
-                            ? 'Registrar devolução manual (caso o livro tenha sido retirado sem registro no sistema)'
-                            : undefined
-                        }
-                      >
-                        {isLoadingThis ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <CornerDownLeft className="w-3.5 h-3.5" />
-                        )}
-                        Registrar Devolução
-                      </Button>
+                      {!isLiberadoAuto && (
+                        <Button
+                          size="sm"
+                          disabled={isLoadingThis}
+                          onClick={() => handleReturn(loan)}
+                          className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium gap-1.5 shadow-sm"
+                        >
+                          {isLoadingThis ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <CornerDownLeft className="w-3.5 h-3.5" />
+                          )}
+                          Registrar Devolução
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
