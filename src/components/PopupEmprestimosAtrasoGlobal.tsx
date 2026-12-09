@@ -39,8 +39,13 @@ export function PopupEmprestimosAtrasoGlobal() {
     let cancelled = false
     ;(async () => {
       try {
-        const atrasados = await EmprestimosService.getAll('atrasados')
+        const todosAtrasados = await EmprestimosService.getAll('atrasados')
         if (cancelled) return
+        // Só livros ainda em poder do leitor (status ATIVO, tolerante a caixa).
+        // EXPIRADO (liberado automaticamente) e DEVOLVIDO não entram no popup.
+        const atrasados = (todosAtrasados || []).filter(
+          (emp) => (emp.status || '').trim().toUpperCase() === 'ATIVO',
+        )
         if (atrasados && atrasados.length > 0) {
           setEmprestimosAtrasados(atrasados)
           try {
