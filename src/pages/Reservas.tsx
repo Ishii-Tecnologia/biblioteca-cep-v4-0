@@ -35,7 +35,7 @@ import { ReadyForPickupModal } from '@/components/ReadyForPickupModal'
 import { PreReservasQueueTab } from '@/components/PreReservasQueueTab'
 import { PreReservasService } from '@/services/pre-reservas'
 import { useToast } from '@/hooks/use-toast'
-import { formatDate } from '@/lib/utils'
+import { formatDate, formatDateBR } from '@/lib/utils'
 
 export default function Reservas() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -753,7 +753,7 @@ export default function Reservas() {
                           {res.status_reserva === 'Atendida' && (
                             <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 gap-1 select-none pointer-events-none">
                               <Check className="w-3 h-3 text-emerald-600" />
-                              Atendida em {formatDate(res.data_atendimento)}
+                              Atendida em {formatDateBR(res.data_atendimento)}
                             </span>
                           )}
                           {res.status_reserva === 'Cancelada' && (
@@ -780,7 +780,7 @@ export default function Reservas() {
                                 </p>
                                 {res.data_limite_retirada && (
                                   <span className="text-[11px] font-semibold bg-emerald-200/80 text-emerald-900 px-2 py-0.5 rounded border border-emerald-400">
-                                    Reserva Garantida até: {formatDate(res.data_limite_retirada)}
+                                    Reserva Garantida até: {formatDateBR(res.data_limite_retirada)}
                                   </span>
                                 )}
                               </div>
@@ -811,7 +811,7 @@ export default function Reservas() {
                                   <span className="text-[11px] bg-amber-100 text-amber-900 font-medium px-2 py-0.5 rounded border border-amber-300/70 flex items-center gap-1">
                                     <Hourglass className="w-3 h-3 text-amber-700" />
                                     Previsão de disponibilidade:{' '}
-                                    {formatDate(res.data_estimada_disponibilidade)}
+                                    {formatDateBR(res.data_estimada_disponibilidade)}
                                   </span>
                                 )}
                               </div>
@@ -831,7 +831,7 @@ export default function Reservas() {
                               <p className="font-semibold text-emerald-950">
                                 Histórico do Atendimento:{' '}
                                 <span className="font-normal text-emerald-800">
-                                  Reserva atendida em {formatDate(res.data_atendimento)}
+                                  Reserva atendida em {formatDateBR(res.data_atendimento)}
                                 </span>
                               </p>
                               <p className="text-[11px] text-emerald-800 leading-relaxed">
@@ -851,9 +851,9 @@ export default function Reservas() {
                               </p>
                               <p className="text-[11px] text-orange-800 leading-relaxed">
                                 O prazo "Reserva Garantida até" (
-                                {formatDate(res.data_limite_retirada)}) venceu e a retirada não foi
-                                concluída em até 1 dia útil. O livro voltou a ficar disponível na
-                                biblioteca (ou foi oferecido ao próximo da fila).
+                                {formatDateBR(res.data_limite_retirada)}) venceu e a retirada não
+                                foi concluída em até 1 dia útil. O livro voltou a ficar disponível
+                                na biblioteca (ou foi oferecido ao próximo da fila).
                               </p>
                             </div>
                           </div>
@@ -936,7 +936,7 @@ export default function Reservas() {
                           <Calendar className="w-3 h-3 text-slate-400" />
                           Solicitado em:{' '}
                           <span className="font-semibold text-slate-700">
-                            {formatDate(res.data_reserva)}
+                            {formatDateBR(res.data_reserva)}
                           </span>
                         </div>
 
