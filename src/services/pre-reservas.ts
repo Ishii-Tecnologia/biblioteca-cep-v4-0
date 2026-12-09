@@ -264,6 +264,25 @@ export const PreReservasService = {
   },
 
   /**
+   * Leitor exclui definitivamente a mensagem de rejeição (apaga a linha da
+   * pre_reserva). RLS "Leitor exclui suas pré-reservas": só a própria linha
+   * do leitor (leitor.id_auth = auth.uid()); staff também pode.
+   */
+  async excluirMensagem(id: number): Promise<boolean> {
+    const { error, count } = await supabase
+      .from('pre_reserva')
+      .delete({ count: 'exact' })
+      .eq('id', id)
+
+    if (error) {
+      console.error('Erro ao excluir mensagem de rejeição:', error)
+      return false
+    }
+    // RLS pode esconder a linha: count 0 significa que nada foi apagado
+    return (count ?? 0) > 0
+  },
+
+  /**
    * Conta pré-reservas pendentes de validação (geral ou por leitor)
    */
   async countPendentes(leitorId?: number): Promise<number> {

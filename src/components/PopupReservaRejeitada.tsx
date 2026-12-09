@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -8,6 +9,7 @@ import {
 } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { ConfirmModal } from '@/components/ConfirmModal'
 import { useToast } from '@/hooks/use-toast'
 import { PreReservasService, RejeicaoReserva } from '@/services/pre-reservas'
 import { formatDateTime } from '@/lib/utils'
@@ -20,7 +22,13 @@ import { formatDateTime } from '@/lib/utils'
  * (#123B70) e Nunito herdada do app.
  *
  * O checkbox "Confirmo a leitura desta mensagem." grava a confirmação no
- * banco (pre_reserva.lida_confirmada / lida_em) — persiste entre logins.
+ * banco (pre_reserva.lida_confirmada / lida_em) — persiste entre logins. A
+ * mensagem permanece gravada: após confirmada, o sino zera e o popup não
+ * volta a pedir confirmação nos próximos logins.
+ *
+ * O botão de lixeira exclui definitivamente a mensagem do leitor (DELETE na
+ * pre_reserva, com confirmação prévia) — ela deixa de existir e nunca mais
+ * reaparece.
  */
 
 interface PopupReservaRejeitadaProps {
@@ -28,6 +36,7 @@ interface PopupReservaRejeitadaProps {
   onOpenChange: (open: boolean) => void
   rejeicoes: RejeicaoReserva[]
   onConfirmado?: () => void
+  onExcluido?: () => void
 }
 
 export function PopupReservaRejeitada({
@@ -35,10 +44,15 @@ export function PopupReservaRejeitada({
   onOpenChange,
   rejeicoes,
   onConfirmado,
+  onExcluido,
 }: PopupReservaRejeitadaProps) {
   const { toast } = useToast()
   const [confirmouLeitura, setConfirmouLeitura] = useState(false)
   const [salvando, setSalvando] = useState(false)
+  const [idParaExcluir, setIdParaExcluir] = useState<number | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
+
+  const mensagemParaExcluir = rejeicoes.find((r) => r.id === idParaExcluir) || null
 
   // Reinicia o checkbox a cada abertura
   useEffect(() => {
@@ -62,12 +76,38 @@ export function PopupReservaRejeitada({
     }
   }
 
+  const excluirMensagem = async () => {
+    if (idParaExcluir == null || excluindo) return
+    setExcluindo(true)
+    const ok = await PreReservasService.excluirMensagem(idParaExcluir)
+    setExcluindo(false)
+    if (ok) {
+      setIdParaExcluir(null)
+      toast({
+        title: 'Mensagem excluída',
+        description: 'A mensagem de rejeição foi excluída definitivamente.',
+      })
+      // Reavalia a lista: se não sobrou nenhuma, fecha o popup e zera o sino
+      if (rejeicoes.length <= 1) {
+        onOpenChange(false)
+      }
+      onExcluido?.()
+    } else {
+      setIdParaExcluir(null)
+      toast({
+        title: 'Exclusão não realizada',
+        description: 'Não foi possível excluir a mensagem. Tente novamente.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         // Fecha sem gravar: a mensagem volta a ser apresentada nos próximos
-        // logins até o leitor confirmar a leitura.
+        // logins até o leitor confirmar a leitura ou excluí-la.
         onOpenChange(next)
       }}
     >
@@ -143,19 +183,31 @@ export function PopupReservaRejeitada({
                   {rejeicoes.map((r) => (
                     <li
                       key={r.id}
-                      className="rounded-lg bg-slate-50 ring-1 ring-slate-100 px-3 py-2.5 text-sm"
+                      className="rounded-lg bg-slate-50 ring-1 ring-slate-100 px-3 py-2.5 text-sm flex items-start justify-between gap-2"
                     >
-                      <p className="font-semibold text-slate-800">
-                        Livro: <span className="font-normal">{r.tituloLivro}</span>
-                      </p>
-                      <p className="mt-0.5 text-slate-600">
-                        <span className="font-semibold text-slate-800">Motivo:</span> {r.motivo}
-                      </p>
-                      {r.dataValidacao && (
-                        <p className="mt-0.5 text-xs text-slate-400">
-                          Rejeitada em {formatDateTime(r.dataValidacao)}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800">
+                          Livro: <span className="font-normal">{r.tituloLivro}</span>
                         </p>
-                      )}
+                        <p className="mt-0.5 text-slate-600">
+                          <span className="font-semibold text-slate-800">Motivo:</span> {r.motivo}
+                        </p>
+                        {r.dataValidacao && (
+                          <p className="mt-0.5 text-xs text-slate-400">
+                            Rejeitada em {formatDateTime(r.dataValidacao)}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIdParaExcluir(r.id)}
+                        aria-label={`Excluir mensagem sobre ${r.tituloLivro}`}
+                        title="Excluir mensagem"
+                        disabled={salvando || excluindo}
+                        className="shrink-0 rounded-full p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -188,6 +240,25 @@ export function PopupReservaRejeitada({
             {salvando ? 'Registrando…' : 'Confirmar leitura'}
           </Button>
         </div>
+
+        {/* Confirmação simples antes de excluir (padrão das confirmações do app) */}
+        <ConfirmModal
+          open={idParaExcluir != null}
+          onOpenChange={(next) => {
+            if (!next) setIdParaExcluir(null)
+          }}
+          title="Excluir mensagem"
+          description={
+            mensagemParaExcluir
+              ? `Excluir definitivamente a mensagem de rejeição sobre "${mensagemParaExcluir.tituloLivro}"? Esta ação não pode ser desfeita.`
+              : 'Excluir definitivamente esta mensagem? Esta ação não pode ser desfeita.'
+          }
+          confirmLabel="Excluir"
+          cancelLabel="Cancelar"
+          variant="destructive"
+          loading={excluindo}
+          onConfirm={excluirMensagem}
+        />
       </DialogContent>
     </Dialog>
   )

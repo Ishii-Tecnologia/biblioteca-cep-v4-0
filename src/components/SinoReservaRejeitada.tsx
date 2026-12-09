@@ -15,7 +15,9 @@ import { PopupReservaRejeitada } from '@/components/PopupReservaRejeitada'
  * mensagem e o checkbox de confirmação de leitura.
  *
  * A confirmação grava no banco (lida_confirmada / lida_em), portanto a
- * mensagem não volta a ser apresentada nos próximos logins.
+ * mensagem permanece gravada e não volta a ser apresentada nos próximos
+ * logins. O leitor também pode excluir definitivamente a mensagem (botão de
+ * lixeira no popup), o que recarrega a lista e zera o sino.
  */
 export function SinoReservaRejeitada() {
   const { user, profile, role } = useAuth()
@@ -85,6 +87,11 @@ export function SinoReservaRejeitada() {
         onConfirmado={() => {
           setRejeicoes([])
           setPopupOpen(false)
+        }}
+        onExcluido={() => {
+          // Recarrega do banco: mensagens restantes continuam visíveis,
+          // a excluída some (badge e lista) imediatamente.
+          carregar()
         }}
       />
     </>
