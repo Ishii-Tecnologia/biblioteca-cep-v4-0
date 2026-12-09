@@ -51,6 +51,18 @@ export const ExemplaresService = {
     return data
   },
 
+  /** Busca um exemplar específico (com dados do título) — usado para pré-seleção na ficha de empréstimo */
+  async getById(id_exemplar: string) {
+    const { data, error } = await supabase
+      .from('exemplar')
+      .select('*, titulo(*)')
+      .eq('id_exemplar', id_exemplar)
+      .maybeSingle()
+
+    if (error) throw error
+    return data as ExemplarWithTitulo | null
+  },
+
   async getAll(statusFilter?: string) {
     let query = supabase
       .from('exemplar')
@@ -60,6 +72,9 @@ export const ExemplaresService = {
     if (statusFilter && statusFilter !== 'all') {
       if (statusFilter === 'Manutencao' || statusFilter === 'EM_MANUTENCAO') {
         query = query.in('status', ['Manutencao', 'EM_MANUTENCAO', 'Em Manutencao'])
+      } else if (statusFilter === 'Disponivel') {
+        // o banco tem registros nos dois formatos ('Disponivel' e 'DISPONIVEL')
+        query = query.in('status', ['Disponivel', 'DISPONIVEL'])
       } else {
         query = query.eq('status', statusFilter)
       }

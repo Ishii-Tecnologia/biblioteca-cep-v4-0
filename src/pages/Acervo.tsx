@@ -182,6 +182,7 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
 
   const [loanModalOpen, setLoanModalOpen] = useState(false)
   const [preSelectedExemplar, setPreSelectedExemplar] = useState<string>('')
+  const [preSelectedTituloNome, setPreSelectedTituloNome] = useState<string>('')
 
   const [reserveModalOpen, setReserveModalOpen] = useState(false)
   const [preSelectedTitulo, setPreSelectedTitulo] = useState<string>('')
@@ -396,9 +397,11 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
   }
 
   const handleOpenLoan = async (book: TituloWithStats) => {
+    setPreSelectedTitulo(book.id_titulo)
+    setPreSelectedTituloNome(book.titulo_de_livro)
     try {
       const copies = await ExemplaresService.getByTitulo(book.id_titulo)
-      const availableCopy = copies.find((c: any) => c.status === 'Disponivel')
+      const availableCopy = copies.find((c: any) => (c.status || '').toLowerCase() === 'disponivel')
       if (availableCopy) {
         setPreSelectedExemplar(availableCopy.id_exemplar)
       } else {
@@ -1268,6 +1271,8 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
         open={loanModalOpen}
         onOpenChange={setLoanModalOpen}
         preSelectedExemplarId={preSelectedExemplar}
+        preSelectedTituloId={preSelectedTitulo}
+        preSelectedTituloNome={preSelectedTituloNome}
         onSuccess={loadBooks}
       />
 
