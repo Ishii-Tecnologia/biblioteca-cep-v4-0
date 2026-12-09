@@ -7,6 +7,7 @@ import { HeaderCountersProvider } from '@/hooks/use-header-counters'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
+import { PopupEmprestimosAtrasoGlobal } from './components/PopupEmprestimosAtrasoGlobal'
 import Index from './pages/Index'
 import Acervo from './pages/Acervo'
 import AcervoDiretoria from './pages/AcervoDiretoria'
@@ -31,6 +32,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <PopupEmprestimosAtrasoGlobal />
           <Layout>
             <ErrorBoundary>
               <Routes>

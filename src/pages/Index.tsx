@@ -42,8 +42,6 @@ import { LoanModal } from '@/components/LoanModal'
 import { ReserveModal } from '@/components/ReserveModal'
 import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
 import { PopupSuporteLogin } from '@/components/PopupSuporteLogin'
-import { PopupEmprestimosAtraso } from '@/components/PopupEmprestimosAtraso'
-import { EmprestimoDetailed } from '@/services/emprestimos'
 
 export default function Index() {
   const { user, isOperadorOrAdmin, isDiretoriaOrAdmin, isAdmin } = useAuth()
@@ -72,8 +70,6 @@ export default function Index() {
   const [reserveModalOpen, setReserveModalOpen] = useState(false)
   const [suporteOpen, setSuporteOpen] = useState(false)
   const [popupSuporteOpen, setPopupSuporteOpen] = useState(false)
-  const [popupAtrasoOpen, setPopupAtrasoOpen] = useState(false)
-  const [emprestimosAtrasados, setEmprestimosAtrasados] = useState<EmprestimoDetailed[]>([])
 
   // Popup "Encontrou um erro ou tem uma sugestão de melhoria?" — aparece uma
   // vez por login, para qualquer usuário autenticado que chegue à Home,
@@ -113,45 +109,9 @@ export default function Index() {
     }
   }, [user?.id, user?.last_sign_in_at])
 
-  // Popup "Empréstimos em atraso" — aparece uma vez por login, somente para
-  // Administrador, Operador de Diretoria e Operador (nunca Leitor), apenas se
-  // houver algum empréstimo não devolvido com data prevista vencida. Usa a
-  // mesma marca de "já exibido" em sessionStorage (user.id + last_sign_in_at)
-  // do popup de suporte: novo login reapresenta; navegação interna não. Em
-  // caso de falha na consulta, o popup simplesmente não abre.
-  useEffect(() => {
-    if (!user || !isOperadorOrAdmin) return
-    const chaveVisto = `popup_atrasos_visto:${user.id}:${user.last_sign_in_at ?? ''}`
-    let jaExibido = false
-    try {
-      jaExibido = sessionStorage.getItem(chaveVisto) === '1'
-    } catch {
-      jaExibido = false
-    }
-    if (jaExibido) return
-    let cancelled = false
-    ;(async () => {
-      try {
-        const atrasados = await EmprestimosService.getAll('atrasados')
-        if (cancelled) return
-        if (atrasados && atrasados.length > 0) {
-          setEmprestimosAtrasados(atrasados)
-          try {
-            sessionStorage.setItem(chaveVisto, '1')
-          } catch {
-            // Sem sessionStorage o popup pode reaparecer na navegação interna
-          }
-          setPopupAtrasoOpen(true)
-        }
-      } catch (e) {
-        console.warn('Erro ao carregar empréstimos em atraso para o popup:', e)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [user?.id, user?.last_sign_in_at, isOperadorOrAdmin])
-
+  // Popup "Empréstimos em atraso": o gatilho mudou para o nível global da
+  // aplicação — ver PopupEmprestimosAtrasoGlobal (montado em App.tsx), que
+  // abre o popup logo após o login sobre qualquer rota.
   const loadData = async () => {
     setLoading(true)
     try {
@@ -650,11 +610,6 @@ export default function Index() {
         categories={[]}
       />
       <PopupSuporteLogin open={popupSuporteOpen} onOpenChange={setPopupSuporteOpen} />
-      <PopupEmprestimosAtraso
-        open={popupAtrasoOpen}
-        onOpenChange={setPopupAtrasoOpen}
-        atrasos={emprestimosAtrasados}
-      />
       <LoanModal open={loanModalOpen} onOpenChange={setLoanModalOpen} onSuccess={loadData} />
       <ReserveModal
         open={reserveModalOpen}

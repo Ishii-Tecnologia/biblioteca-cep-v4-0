@@ -14,8 +14,9 @@ import type { EmprestimoDetailed } from '@/services/emprestimos'
 import { AlertTriangle } from 'lucide-react'
 
 /**
- * Popup exibido automaticamente uma vez por login, ao chegar à página inicial,
- * para Administrador, Operador de Diretoria e Operador. Lista os empréstimos
+ * Popup exibido automaticamente uma vez por login, logo após o login e sobre
+ * qualquer rota (gatilho global em PopupEmprestimosAtrasoGlobal), para
+ * Administrador, Operador de Diretoria e Operador. Lista os empréstimos
  * em atraso (devolução prevista vencida e ainda não devolvidos), seguindo o
  * mesmo padrão visual e de sessão do popup "Suporte e Melhorias"
  * (PopupSuporteLogin). Sem checkbox de "não apresentar novamente" e sem reset
