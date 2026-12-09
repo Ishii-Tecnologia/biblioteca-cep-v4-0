@@ -750,11 +750,23 @@ export default function Emprestimos() {
                               : 'text-slate-800'
                         }`}
                       >
-                        {formatDate(
-                          isPendenteRetirada && loan.data_limite_retirada
-                            ? loan.data_limite_retirada
-                            : loan.data_prevista_devolucao,
-                        )}
+                        {(() => {
+                          const prazoIso =
+                            isPendenteRetirada && loan.data_limite_retirada
+                              ? loan.data_limite_retirada
+                              : loan.data_prevista_devolucao
+                          if (!prazoIso) return '-'
+                          // Datas puras (YYYY-MM-DD) já são exibidas pelos próprios dígitos;
+                          // timestamps são convertidos para o fuso de São Paulo para não
+                          // deslocar o dia (ex.: meia-noite UTC aparecendo como dia anterior).
+                          if (/^\d{4}-\d{2}-\d{2}$/.test(prazoIso)) return formatDate(prazoIso)
+                          return new Intl.DateTimeFormat('pt-BR', {
+                            timeZone: 'America/Sao_Paulo',
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: '2-digit',
+                          }).format(new Date(prazoIso))
+                        })()}
                       </p>
                     </div>
                   </div>
