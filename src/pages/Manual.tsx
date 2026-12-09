@@ -1532,7 +1532,7 @@ Biblioteca [Cecília Braga / Rino Curti]
         'Qualquer usuário logado pode registrar ocorrências; visitantes deslogados não veem o botão.',
         'O relatório em /historico não permite editar nem excluir ocorrências: a análise é feita apenas pela aba das Configurações.',
         'Ao efetuar login, um popup lembra de usar o "Suporte e Melhorias". O usuário pode marcar "Não apresentar esta mensagem novamente", escolha gravada para o próprio usuário.',
-        'O Administrador pode reexibir o popup para todos em Configurações → Parâmetros Gerais, card "Popup de Suporte e Melhorias", limpando a escolha de todos.',
+        'O Administrador pode reexibir o popup para todos em Configurações → Parâmetros Gerais, card do popup de suporte, limpando a escolha de todos.',
         'O texto de horário de atendimento exibido no quadro da Página Inicial é configurado em Configurações → Parâmetros Gerais, card "Configuração Geral da Biblioteca", campo "Horário de atendimento".',
       ],
     },

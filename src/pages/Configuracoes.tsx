@@ -1351,10 +1351,11 @@ export default function Configuracoes() {
                       Popup "Encontrou um erro ou tem uma sugestão de melhoria?"
                     </CardTitle>
                     <CardDescription className="text-xs">
-                      Mensagem exibida automaticamente a cada login, na página Início. Usuários que
-                      marcarem "Não apresentar esta mensagem novamente." param de vê-la. Este
-                      controle não altera preferências individuais: apenas limpa a escolha de TODOS
-                      os usuários para que a mensagem volte a aparecer no próximo login.
+                      Mensagem exibida automaticamente a cada login, na primeira tela em que o
+                      usuário estiver. Usuários que marcarem "Não apresentar esta mensagem
+                      novamente." param de vê-la. Este controle não altera preferências individuais:
+                      apenas limpa a escolha de TODOS os usuários para que a mensagem volte a
+                      aparecer no próximo login.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="flex flex-col items-start gap-3">

@@ -8,6 +8,7 @@ import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
 import { PopupEmprestimosAtrasoGlobal } from './components/PopupEmprestimosAtrasoGlobal'
+import { PopupSuporteGlobal } from './components/PopupSuporteGlobal'
 import Index from './pages/Index'
 import Acervo from './pages/Acervo'
 import AcervoDiretoria from './pages/AcervoDiretoria'
@@ -33,6 +34,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <PopupEmprestimosAtrasoGlobal />
+          <PopupSuporteGlobal />
           <Layout>
             <ErrorBoundary>
               <Routes>
