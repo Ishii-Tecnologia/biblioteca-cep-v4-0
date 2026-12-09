@@ -150,9 +150,9 @@ export default function Index() {
                 variant="outline"
                 className="bg-emerald-900/40 text-white border-emerald-400/40 hover:bg-emerald-800/60 font-semibold gap-2"
               >
-                <Link to="/acervo" title="Escolha o livro no acervo e clique em Solicitar Livro">
+                <Link to="/acervo" title="Escolha um livro no acervo">
                   <BookmarkCheck className="w-4 h-4 text-emerald-300" />
-                  Solicitar Livro
+                  Escolher um Livro
                 </Link>
               </Button>
             ) : null}
