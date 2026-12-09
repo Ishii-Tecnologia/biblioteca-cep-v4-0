@@ -348,15 +348,7 @@ export default function Emprestimos() {
           </p>
         </div>
 
-        {isOperadorOrAdmin && (
-          <Button
-            onClick={() => setLoanModalOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium gap-2 shadow-sm"
-          >
-            <PlusCircle className="w-4 h-4" />
-            Registrar Novo Empréstimo
-          </Button>
-        )}
+        {isOperadorOrAdmin && null}
       </div>
 
       {/* Seção do Leitor: Solicitações Aguardando Liberação / Validação do Operador */}
