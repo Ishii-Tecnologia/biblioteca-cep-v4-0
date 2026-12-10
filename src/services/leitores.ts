@@ -36,7 +36,7 @@ export const LeitoresService = {
       .from('leitor')
       .select(`
         *,
-        emprestimo(id_emprestimo, data_devolucao_real, atraso, data_prevista_devolucao),
+        emprestimo(id_emprestimo, data_devolucao_real, atraso, data_prevista_devolucao, status),
         leitor_curso(id_curso, cursos:id_curso(id, nome))
       `)
       .order('nome_do_leitor', { ascending: true })
@@ -66,8 +66,11 @@ export const LeitoresService = {
     let formatted: LeitorWithStats[] = (data || []).map((l: any) => {
       const loans = l.emprestimo || []
       const activeLoans = loans.filter((lo: any) => !lo.data_devolucao_real)
+      // Atraso de devolução: somente empréstimo ATIVO (livro ainda com o leitor)
+      // com data prevista vencida. EXPIRADO (liberado automaticamente) não conta.
       const overdueLoans = activeLoans.filter((lo: any) => {
-        if (lo.atraso) return true
+        const ativo = (lo.status || '').trim().toUpperCase() === 'ATIVO'
+        if (!ativo) return false
         if (lo.data_prevista_devolucao) {
           return new Date(lo.data_prevista_devolucao) < now
         }

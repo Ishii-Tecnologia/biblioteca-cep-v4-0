@@ -9,6 +9,8 @@ interface BookCoverLightboxModalProps {
   coverUrl?: string | null
   title: string
   author?: string
+  /** Texto alternativo da imagem; padrão "Capa do livro {title}". */
+  imageAlt?: string
 }
 
 export const BookCoverLightboxModal: React.FC<BookCoverLightboxModalProps> = ({
@@ -17,6 +19,7 @@ export const BookCoverLightboxModal: React.FC<BookCoverLightboxModalProps> = ({
   coverUrl,
   title,
   author,
+  imageAlt,
 }) => {
   if (!isOpen) return null
 
@@ -37,7 +40,7 @@ export const BookCoverLightboxModal: React.FC<BookCoverLightboxModalProps> = ({
             <div className="relative max-w-full flex items-center justify-center my-auto">
               <img
                 src={coverUrl}
-                alt={`Capa do livro ${title}`}
+                alt={imageAlt ?? `Capa do livro ${title}`}
                 className="max-h-[50vh] sm:max-h-[55vh] w-auto max-w-full object-contain rounded-lg shadow-xl border border-border"
                 loading="lazy"
               />

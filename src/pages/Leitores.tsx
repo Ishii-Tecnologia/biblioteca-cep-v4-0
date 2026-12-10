@@ -47,6 +47,8 @@ import {
 import { ReaderModal } from '@/components/ReaderModal'
 import { ReaderLoanHistoryModal } from '@/components/ReaderLoanHistoryModal'
 import { ConfirmModal } from '@/components/ConfirmModal'
+import { BookCoverLightboxModal } from '@/components/BookCoverLightboxModal'
+import { ReaderOverdueModal } from '@/components/ReaderOverdueModal'
 import { useToast } from '@/hooks/use-toast'
 import { useHeaderCounters } from '@/hooks/use-header-counters'
 import { CursosService, Curso } from '@/services/cursos'
@@ -88,6 +90,11 @@ export default function Leitores() {
 
   const [resendLoadingId, setResendLoadingId] = useState<number | null>(null)
   const [nowTimestamp, setNowTimestamp] = useState<number>(Date.now())
+
+  // Ampliação da foto do leitor (mesmo padrão do zoom de capas do acervo)
+  const [photoZoomReader, setPhotoZoomReader] = useState<LeitorWithStats | null>(null)
+  // Empréstimos em atraso do leitor clicado na ficha
+  const [overdueReader, setOverdueReader] = useState<LeitorWithStats | null>(null)
 
   // Carregar lista de cursos para o filtro
   useEffect(() => {
@@ -731,18 +738,28 @@ export default function Leitores() {
                   {/* Header with Photo */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <Avatar className="w-12 h-12 border-2 border-emerald-500/30 shadow-xs shrink-0">
-                        {reader.foto && (
-                          <AvatarImage
-                            src={reader.foto}
-                            alt={reader.nome_do_leitor || ''}
-                            className="object-cover"
-                          />
-                        )}
-                        <AvatarFallback className="bg-emerald-100 text-emerald-800 text-sm font-bold">
-                          {getInitials(reader.nome_do_leitor || '')}
-                        </AvatarFallback>
-                      </Avatar>
+                      <button
+                        type="button"
+                        onClick={() => setPhotoZoomReader(reader)}
+                        disabled={!reader.foto}
+                        aria-label={
+                          reader.foto ? `Ampliar foto de ${reader.nome_do_leitor}` : undefined
+                        }
+                        className="rounded-full shrink-0 enabled:cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                      >
+                        <Avatar className="w-12 h-12 border-2 border-emerald-500/30 shadow-xs shrink-0">
+                          {reader.foto && (
+                            <AvatarImage
+                              src={reader.foto}
+                              alt={reader.nome_do_leitor || ''}
+                              className="object-cover"
+                            />
+                          )}
+                          <AvatarFallback className="bg-emerald-100 text-emerald-800 text-sm font-bold">
+                            {getInitials(reader.nome_do_leitor || '')}
+                          </AvatarFallback>
+                        </Avatar>
+                      </button>
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono text-[10px] text-slate-400">
@@ -855,7 +872,12 @@ export default function Leitores() {
 
                   {/* Loans Stats */}
                   <div className="pt-2 border-t border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                    <button
+                      type="button"
+                      onClick={() => setOverdueReader(reader)}
+                      aria-label={`Ver empréstimos em atraso de ${reader.nome_do_leitor}`}
+                      className="flex w-full items-center justify-between text-xs text-slate-500 rounded text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    >
                       <span className="flex items-center gap-1">
                         <Repeat className="w-3.5 h-3.5 text-emerald-600" />
                         {reader.emprestimos_ativos} empréstimo(s) ativo(s)
@@ -867,7 +889,7 @@ export default function Leitores() {
                           {reader.emprestimos_atrasados} atrasado(s)
                         </span>
                       )}
-                    </div>
+                    </button>
 
                     {/* Botão Reenviar Link logo abaixo de empréstimo(s) ativo(s) para leitor ativo/aprovado */}
                     {reader.status_cadastro !== 'pendente' &&
@@ -1147,6 +1169,22 @@ export default function Leitores() {
         variant="destructive"
         loading={deleteLoading}
         onConfirm={executeDelete}
+      />
+
+      <BookCoverLightboxModal
+        isOpen={photoZoomReader !== null}
+        onClose={() => setPhotoZoomReader(null)}
+        coverUrl={photoZoomReader?.foto ?? null}
+        title={photoZoomReader?.nome_do_leitor ?? ''}
+        imageAlt={`Foto de ${photoZoomReader?.nome_do_leitor ?? 'leitor'}`}
+      />
+
+      <ReaderOverdueModal
+        open={overdueReader !== null}
+        onOpenChange={(open) => {
+          if (!open) setOverdueReader(null)
+        }}
+        leitor={overdueReader}
       />
     </div>
   )
