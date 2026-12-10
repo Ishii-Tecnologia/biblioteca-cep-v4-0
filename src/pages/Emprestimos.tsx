@@ -739,7 +739,7 @@ export default function Emprestimos() {
                           ? 'Data Limite Vencida'
                           : isPendenteRetirada
                             ? 'Limite Retirada'
-                            : 'Prazo Previsto'}
+                            : 'Previsão de Entrega'}
                       </span>
                       <p
                         className={`font-bold ${
