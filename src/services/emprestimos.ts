@@ -207,6 +207,60 @@ export const EmprestimosService = {
     return result
   },
 
+  /**
+   * Contadores por aba da tela /emprestimos (badges das tabs).
+   * Usa as MESMAS regras de filtro de getAll():
+   * - emprestados: ATIVO dentro do prazo (não devolvido)
+   * - pendenteRetirada: PENDENTE_RETIRADA/AGENDADO (aprovados aguardando retirada)
+   * - atrasados: ATIVO com data_prevista_devolucao vencida (não devolvido)
+   * - devolvidos: com data_devolucao_real preenchida
+   * EXPIRADO ("Liberado Automaticamente") fica fora de todas as abas.
+   */
+  async getTabCounts(): Promise<{
+    emprestados: number
+    pendenteRetirada: number
+    atrasados: number
+    devolvidos: number
+  }> {
+    const now = new Date().toISOString()
+
+    const [emprestados, pendenteRetirada, atrasados, devolvidos] = await Promise.all([
+      supabase
+        .from('emprestimo')
+        .select('*', { count: 'exact', head: true })
+        .is('data_devolucao_real', null)
+        .eq('status', 'ATIVO')
+        .gte('data_prevista_devolucao', now),
+      supabase
+        .from('emprestimo')
+        .select('*', { count: 'exact', head: true })
+        .is('data_devolucao_real', null)
+        .in('status', ['PENDENTE_RETIRADA', 'AGENDADO']),
+      supabase
+        .from('emprestimo')
+        .select('*', { count: 'exact', head: true })
+        .is('data_devolucao_real', null)
+        .eq('status', 'ATIVO')
+        .lt('data_prevista_devolucao', now),
+      supabase
+        .from('emprestimo')
+        .select('*', { count: 'exact', head: true })
+        .not('data_devolucao_real', 'is', null),
+    ])
+
+    const toCount = (res: { count: number | null; error: unknown }) => {
+      if (res.error) return 0
+      return res.count ?? 0
+    }
+
+    return {
+      emprestados: toCount(emprestados),
+      pendenteRetirada: toCount(pendenteRetirada),
+      atrasados: toCount(atrasados),
+      devolvidos: toCount(devolvidos),
+    }
+  },
+
   async getDashboardMetrics(includePrivateMetrics: boolean = true) {
     // 1. Total books and available copies
     const { data: exemplares } = await supabase.from('exemplar').select('status')

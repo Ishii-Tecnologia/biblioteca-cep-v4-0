@@ -49,6 +49,13 @@ export default function Emprestimos() {
 
   const [loans, setLoans] = useState<EmprestimoDetailed[]>([])
   const [loading, setLoading] = useState(true)
+  // Contadores por aba (badges das tabs), carregados junto com os empréstimos
+  const [counts, setCounts] = useState({
+    emprestados: 0,
+    pendenteRetirada: 0,
+    atrasados: 0,
+    devolvidos: 0,
+  })
   const [statusTab, setStatusTab] = useState<
     'todos' | 'ativos' | 'atrasados' | 'devolvidos' | 'pendente_retirada'
   >(initialTab)
@@ -132,13 +139,15 @@ export default function Emprestimos() {
     setLoading(true)
     try {
       const activeQuery = queryToUse !== undefined ? queryToUse : debouncedQuery
-      const [data, prazoRenovacao] = await Promise.all([
+      const [data, prazoRenovacao, tabCounts] = await Promise.all([
         EmprestimosService.getAll(statusTab, activeQuery),
         getPrazoRenovacaoDias(),
+        EmprestimosService.getTabCounts(),
         loadMinhasPreReservas(),
         isOperadorOrAdmin ? executarLiberacaoAutomatica() : Promise.resolve(null),
       ])
       setLoans(data)
+      setCounts(tabCounts)
       setPrazoRenovacaoDias(prazoRenovacao)
       refreshCounters()
     } catch (err: any) {
@@ -578,272 +587,283 @@ export default function Emprestimos() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {loansSemLiberadoAuto.map((loan) => {
-            const isReturned = !!loan.data_devolucao_real
-            const isLiberadoAuto = loan.status === 'EXPIRADO' && !isReturned
-            // O estado do cartão é derivado SEMPRE do campo status do empréstimo
-            // (fonte da verdade). data_retirada_real é só informação exibida:
-            // usá-lo para derivar o estado fazia um empréstimo confirmado no banco
-            // (status ATIVO) continuar com botão "Confirmar Retirada" quando o
-            // campo vinha NULL (ex.: empréstimo #46).
-            const isPendenteRetirada =
-              !isReturned &&
-              !isLiberadoAuto &&
-              (loan.status === 'PENDENTE_RETIRADA' || loan.status === 'AGENDADO')
-            const isOverdue = !isReturned && !isPendenteRetirada && !isLiberadoAuto && loan.atraso
-            const isLoadingThis = actionLoadingId === loan.id_emprestimo
+          {/* Registros "Liberado Automaticamente" (EXPIRADO não devolvido) ficam fora
+              de todas as listas: aparecem apenas no relatório (/historico e no
+              histórico do leitor). */}
+          {loans
+            .filter(
+              (loan) =>
+                !(
+                  !loan.data_devolucao_real &&
+                  (loan.status || '').trim().toUpperCase() === 'EXPIRADO'
+                ),
+            )
+            .map((loan) => {
+              const isReturned = !!loan.data_devolucao_real
+              const isLiberadoAuto = loan.status === 'EXPIRADO' && !isReturned
+              // O estado do cartão é derivado SEMPRE do campo status do empréstimo
+              // (fonte da verdade). data_retirada_real é só informação exibida:
+              // usá-lo para derivar o estado fazia um empréstimo confirmado no banco
+              // (status ATIVO) continuar com botão "Confirmar Retirada" quando o
+              // campo vinha NULL (ex.: empréstimo #46).
+              const isPendenteRetirada =
+                !isReturned &&
+                !isLiberadoAuto &&
+                (loan.status === 'PENDENTE_RETIRADA' || loan.status === 'AGENDADO')
+              const isOverdue = !isReturned && !isPendenteRetirada && !isLiberadoAuto && loan.atraso
+              const isLoadingThis = actionLoadingId === loan.id_emprestimo
 
-            return (
-              <Card
-                key={loan.id_emprestimo}
-                className={`overflow-hidden border transition-all ${
-                  isLiberadoAuto
-                    ? 'border-orange-300 bg-orange-50/20'
-                    : isPendenteRetirada
-                      ? 'border-blue-300 bg-blue-50/20'
-                      : isOverdue
-                        ? 'border-rose-300 bg-rose-50/20'
-                        : isReturned
-                          ? 'border-slate-200 bg-white opacity-80'
-                          : 'border-slate-200 bg-white hover:border-emerald-300 shadow-sm'
-                }`}
-              >
-                <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  {/* Left: Book & Reader Details */}
-                  <div className="space-y-2 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 bg-slate-100 text-slate-800 rounded border">
-                        <HighlightedText text={loan.id_exemplar} search={debouncedQuery} />
-                      </span>
-                      {(() => {
-                        const isDiretoria =
-                          loan.exemplar?.titulo?.colecao === 'diretoria' ||
-                          loan.id_exemplar?.toUpperCase().startsWith('DIR-')
-                        return isDiretoria ? (
-                          <Badge
-                            variant="outline"
-                            className="bg-amber-50 text-amber-900 border-amber-300 font-semibold text-[11px] shadow-none select-none"
-                            title="Acervo da Diretoria"
-                          >
-                            Rino Curti
+              return (
+                <Card
+                  key={loan.id_emprestimo}
+                  className={`overflow-hidden border transition-all ${
+                    isLiberadoAuto
+                      ? 'border-orange-300 bg-orange-50/20'
+                      : isPendenteRetirada
+                        ? 'border-blue-300 bg-blue-50/20'
+                        : isOverdue
+                          ? 'border-rose-300 bg-rose-50/20'
+                          : isReturned
+                            ? 'border-slate-200 bg-white opacity-80'
+                            : 'border-slate-200 bg-white hover:border-emerald-300 shadow-sm'
+                  }`}
+                >
+                  <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    {/* Left: Book & Reader Details */}
+                    <div className="space-y-2 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 bg-slate-100 text-slate-800 rounded border">
+                          <HighlightedText text={loan.id_exemplar} search={debouncedQuery} />
+                        </span>
+                        {(() => {
+                          const isDiretoria =
+                            loan.exemplar?.titulo?.colecao === 'diretoria' ||
+                            loan.id_exemplar?.toUpperCase().startsWith('DIR-')
+                          return isDiretoria ? (
+                            <Badge
+                              variant="outline"
+                              className="bg-amber-50 text-amber-900 border-amber-300 font-semibold text-[11px] shadow-none select-none"
+                              title="Acervo da Diretoria"
+                            >
+                              Rino Curti
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant="outline"
+                              className="bg-emerald-50 text-emerald-800 border-emerald-300 font-medium text-[11px] shadow-none select-none"
+                              title="Acervo Geral"
+                            >
+                              Cecília Braga
+                            </Badge>
+                          )
+                        })()}
+                        {isReturned ? (
+                          <Badge className="bg-slate-100 text-slate-700 border-slate-300 gap-1 text-[11px] shadow-none select-none">
+                            <CheckCircle2 className="w-3 h-3 text-slate-500" />
+                            Devolvido em {formatDate(loan.data_devolucao_real)}
+                          </Badge>
+                        ) : isLiberadoAuto ? (
+                          <Badge className="bg-orange-100 text-orange-900 border-orange-300 gap-1 text-[11px] font-bold shadow-none select-none">
+                            <XCircle className="w-3 h-3 text-orange-600" />
+                            Liberado Automaticamente (não retirado no prazo)
+                          </Badge>
+                        ) : isPendenteRetirada ? (
+                          <Badge className="bg-blue-100 text-blue-900 border-blue-300 gap-1 text-[11px] font-bold shadow-none select-none">
+                            <Clock className="w-3 h-3 text-blue-700" />
+                            Aguardando Retirada
+                            {loan.data_limite_retirada && (
+                              <span className="font-normal ml-1">
+                                (Limite: {formatDate(loan.data_limite_retirada)})
+                              </span>
+                            )}
+                          </Badge>
+                        ) : isOverdue ? (
+                          <Badge className="bg-rose-100 text-rose-800 border-rose-300 gap-1 text-[11px] shadow-none select-none">
+                            <AlertTriangle className="w-3 h-3 text-rose-600" />
+                            Atrasado ({loan.dias_atraso} dia(s))
                           </Badge>
                         ) : (
+                          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 gap-1 text-[11px] shadow-none select-none">
+                            <Clock className="w-3 h-3 text-emerald-600" />
+                            Emprestado
+                          </Badge>
+                        )}
+
+                        {loan.numero_renovacoes > 0 && (
                           <Badge
                             variant="outline"
-                            className="bg-emerald-50 text-emerald-800 border-emerald-300 font-medium text-[11px] shadow-none select-none"
-                            title="Acervo Geral"
+                            className="text-[10px] text-teal-800 bg-teal-50 border-teal-200 shadow-none select-none"
                           >
-                            Cecília Braga
+                            {loan.numero_renovacoes}x Renovado
                           </Badge>
-                        )
-                      })()}
-                      {isReturned ? (
-                        <Badge className="bg-slate-100 text-slate-700 border-slate-300 gap-1 text-[11px] shadow-none select-none">
-                          <CheckCircle2 className="w-3 h-3 text-slate-500" />
-                          Devolvido em {formatDate(loan.data_devolucao_real)}
-                        </Badge>
-                      ) : isLiberadoAuto ? (
-                        <Badge className="bg-orange-100 text-orange-900 border-orange-300 gap-1 text-[11px] font-bold shadow-none select-none">
-                          <XCircle className="w-3 h-3 text-orange-600" />
-                          Liberado Automaticamente (não retirado no prazo)
-                        </Badge>
-                      ) : isPendenteRetirada ? (
-                        <Badge className="bg-blue-100 text-blue-900 border-blue-300 gap-1 text-[11px] font-bold shadow-none select-none">
-                          <Clock className="w-3 h-3 text-blue-700" />
-                          Aguardando Retirada
-                          {loan.data_limite_retirada && (
-                            <span className="font-normal ml-1">
-                              (Limite: {formatDate(loan.data_limite_retirada)})
-                            </span>
-                          )}
-                        </Badge>
-                      ) : isOverdue ? (
-                        <Badge className="bg-rose-100 text-rose-800 border-rose-300 gap-1 text-[11px] shadow-none select-none">
-                          <AlertTriangle className="w-3 h-3 text-rose-600" />
-                          Atrasado ({loan.dias_atraso} dia(s))
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 gap-1 text-[11px] shadow-none select-none">
-                          <Clock className="w-3 h-3 text-emerald-600" />
-                          Emprestado
-                        </Badge>
-                      )}
+                        )}
+                      </div>
 
-                      {loan.numero_renovacoes > 0 && (
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] text-teal-800 bg-teal-50 border-teal-200 shadow-none select-none"
-                        >
-                          {loan.numero_renovacoes}x Renovado
-                        </Badge>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                      <div className="flex items-start gap-2">
-                        <Book className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-bold text-slate-900 leading-snug">
-                            <HighlightedText
-                              text={
-                                loan.exemplar?.titulo?.titulo_de_livro || 'Livro não identificado'
-                              }
-                              search={debouncedQuery}
-                            />
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {loan.exemplar?.titulo?.autor ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <div className="flex items-start gap-2">
+                          <Book className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="text-xs font-bold text-slate-900 leading-snug">
                               <HighlightedText
-                                text={loan.exemplar.titulo.autor}
+                                text={
+                                  loan.exemplar?.titulo?.titulo_de_livro || 'Livro não identificado'
+                                }
                                 search={debouncedQuery}
                               />
-                            ) : null}{' '}
-                            • Cópia #{loan.exemplar?.seq}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-2">
-                        <User className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-bold text-slate-900 leading-snug">
-                            <HighlightedText
-                              text={loan.leitor?.nome_do_leitor || 'Leitor'}
-                              search={debouncedQuery}
-                            />
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {loan.leitor?.email && (
-                              <HighlightedText text={loan.leitor.email} search={debouncedQuery} />
-                            )}
-                            {loan.leitor?.telefone ? (
-                              <>
-                                {' '}
-                                •{' '}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {loan.exemplar?.titulo?.autor ? (
                                 <HighlightedText
-                                  text={loan.leitor.telefone}
+                                  text={loan.exemplar.titulo.autor}
                                   search={debouncedQuery}
                                 />
-                              </>
-                            ) : (
-                              ''
-                            )}
-                          </p>
+                              ) : null}{' '}
+                              • Cópia #{loan.exemplar?.seq}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-2">
+                          <User className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="text-xs font-bold text-slate-900 leading-snug">
+                              <HighlightedText
+                                text={loan.leitor?.nome_do_leitor || 'Leitor'}
+                                search={debouncedQuery}
+                              />
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {loan.leitor?.email && (
+                                <HighlightedText text={loan.leitor.email} search={debouncedQuery} />
+                              )}
+                              {loan.leitor?.telefone ? (
+                                <>
+                                  {' '}
+                                  •{' '}
+                                  <HighlightedText
+                                    text={loan.leitor.telefone}
+                                    search={debouncedQuery}
+                                  />
+                                </>
+                              ) : (
+                                ''
+                              )}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>
+
+                    {/* Middle: Dates timeline */}
+                    <div className="flex items-center gap-4 text-xs bg-slate-50 p-3 rounded-lg border border-slate-100 shrink-0">
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1">
+                          <Calendar className="w-3 h-3" /> Empréstimo
+                        </span>
+                        <p className="font-semibold text-slate-700">
+                          {formatDate(loan.data_emprestimo)}
+                        </p>
+                      </div>
+
+                      <div className="text-slate-300">→</div>
+
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1">
+                          <Clock className="w-3 h-3" />{' '}
+                          {isLiberadoAuto
+                            ? 'Data Limite Vencida'
+                            : isPendenteRetirada
+                              ? 'Limite Retirada'
+                              : 'Previsão de Entrega'}
+                        </span>
+                        <p
+                          className={`font-bold ${
+                            isPendenteRetirada
+                              ? 'text-blue-700'
+                              : isOverdue
+                                ? 'text-rose-600'
+                                : 'text-slate-800'
+                          }`}
+                        >
+                          {(() => {
+                            const prazoIso =
+                              isPendenteRetirada && loan.data_limite_retirada
+                                ? loan.data_limite_retirada
+                                : loan.data_prevista_devolucao
+                            if (!prazoIso) return '-'
+                            // Datas puras (YYYY-MM-DD) já são exibidas pelos próprios dígitos;
+                            // timestamps são convertidos para o fuso de São Paulo para não
+                            // deslocar o dia (ex.: meia-noite UTC aparecendo como dia anterior).
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(prazoIso)) return formatDate(prazoIso)
+                            return new Intl.DateTimeFormat('pt-BR', {
+                              timeZone: 'America/Sao_Paulo',
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: '2-digit',
+                            }).format(new Date(prazoIso))
+                          })()}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right Actions */}
+                    {!isReturned && isOperadorOrAdmin && (
+                      <div className="flex items-center gap-2 self-end lg:self-center shrink-0">
+                        {isLiberadoAuto ? null : isPendenteRetirada ? (
+                          <Button
+                            size="sm"
+                            disabled={isLoadingThis}
+                            onClick={() => handlePickup(loan)}
+                            className="h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium gap-1.5 shadow-sm"
+                            title="Confirmar retirada física na biblioteca (PENDENTE_RETIRADA -> ATIVO)"
+                          >
+                            {isLoadingThis ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            )}
+                            Confirmar Retirada
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={
+                              isLoadingThis ||
+                              !!loan.data_devolucao_real ||
+                              loan.numero_renovacoes >= 1 ||
+                              (loan.dias_atraso ?? 0) > 0 ||
+                              !!loan.atraso
+                            }
+                            onClick={() => handleRenew(loan)}
+                            className="h-8 text-xs border-teal-300 text-teal-800 hover:bg-teal-50 gap-1.5"
+                          >
+                            <RotateCw className="w-3.5 h-3.5" />
+                            Renovar (+{prazoRenovacaoDias}d)
+                          </Button>
+                        )}
+
+                        {!isLiberadoAuto && (
+                          <Button
+                            size="sm"
+                            disabled={isLoadingThis}
+                            onClick={() => handleReturn(loan)}
+                            className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium gap-1.5 shadow-sm"
+                          >
+                            {isLoadingThis ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <CornerDownLeft className="w-3.5 h-3.5" />
+                            )}
+                            Registrar Devolução
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
-
-                  {/* Middle: Dates timeline */}
-                  <div className="flex items-center gap-4 text-xs bg-slate-50 p-3 rounded-lg border border-slate-100 shrink-0">
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1">
-                        <Calendar className="w-3 h-3" /> Empréstimo
-                      </span>
-                      <p className="font-semibold text-slate-700">
-                        {formatDate(loan.data_emprestimo)}
-                      </p>
-                    </div>
-
-                    <div className="text-slate-300">→</div>
-
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold flex items-center gap-1">
-                        <Clock className="w-3 h-3" />{' '}
-                        {isLiberadoAuto
-                          ? 'Data Limite Vencida'
-                          : isPendenteRetirada
-                            ? 'Limite Retirada'
-                            : 'Previsão de Entrega'}
-                      </span>
-                      <p
-                        className={`font-bold ${
-                          isPendenteRetirada
-                            ? 'text-blue-700'
-                            : isOverdue
-                              ? 'text-rose-600'
-                              : 'text-slate-800'
-                        }`}
-                      >
-                        {(() => {
-                          const prazoIso =
-                            isPendenteRetirada && loan.data_limite_retirada
-                              ? loan.data_limite_retirada
-                              : loan.data_prevista_devolucao
-                          if (!prazoIso) return '-'
-                          // Datas puras (YYYY-MM-DD) já são exibidas pelos próprios dígitos;
-                          // timestamps são convertidos para o fuso de São Paulo para não
-                          // deslocar o dia (ex.: meia-noite UTC aparecendo como dia anterior).
-                          if (/^\d{4}-\d{2}-\d{2}$/.test(prazoIso)) return formatDate(prazoIso)
-                          return new Intl.DateTimeFormat('pt-BR', {
-                            timeZone: 'America/Sao_Paulo',
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: '2-digit',
-                          }).format(new Date(prazoIso))
-                        })()}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Right Actions */}
-                  {!isReturned && isOperadorOrAdmin && (
-                    <div className="flex items-center gap-2 self-end lg:self-center shrink-0">
-                      {isLiberadoAuto ? null : isPendenteRetirada ? (
-                        <Button
-                          size="sm"
-                          disabled={isLoadingThis}
-                          onClick={() => handlePickup(loan)}
-                          className="h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium gap-1.5 shadow-sm"
-                          title="Confirmar retirada física na biblioteca (PENDENTE_RETIRADA -> ATIVO)"
-                        >
-                          {isLoadingThis ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          )}
-                          Confirmar Retirada
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={
-                            isLoadingThis ||
-                            !!loan.data_devolucao_real ||
-                            loan.numero_renovacoes >= 1 ||
-                            (loan.dias_atraso ?? 0) > 0 ||
-                            !!loan.atraso
-                          }
-                          onClick={() => handleRenew(loan)}
-                          className="h-8 text-xs border-teal-300 text-teal-800 hover:bg-teal-50 gap-1.5"
-                        >
-                          <RotateCw className="w-3.5 h-3.5" />
-                          Renovar (+{prazoRenovacaoDias}d)
-                        </Button>
-                      )}
-
-                      {!isLiberadoAuto && (
-                        <Button
-                          size="sm"
-                          disabled={isLoadingThis}
-                          onClick={() => handleReturn(loan)}
-                          className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium gap-1.5 shadow-sm"
-                        >
-                          {isLoadingThis ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <CornerDownLeft className="w-3.5 h-3.5" />
-                          )}
-                          Registrar Devolução
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </Card>
-            )
-          })}
+                </Card>
+              )
+            })}
         </div>
       )}
 
