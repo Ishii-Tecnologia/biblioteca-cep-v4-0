@@ -464,7 +464,15 @@ export const EmprestimosService = {
     })
 
     if (error) throw error
-    return data
+
+    const res = typeof data === 'string' ? JSON.parse(data) : data
+    // A RPC responde { success: false, message: ... } sem lançar erro de rede:
+    // sem este check, uma recusa (ex.: empréstimo não está em PENDENTE_RETIRADA)
+    // era exibida como toast de sucesso.
+    if (res && (res.sucesso === false || res.success === false)) {
+      throw new Error(res.mensagem || res.message || res.error || 'Erro ao confirmar retirada.')
+    }
+    return res
   },
 
   async returnLoan(id_exemplar: string, operatorName = 'Sistema') {

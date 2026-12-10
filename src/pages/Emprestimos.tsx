@@ -569,12 +569,15 @@ export default function Emprestimos() {
           {loans.map((loan) => {
             const isReturned = !!loan.data_devolucao_real
             const isLiberadoAuto = loan.status === 'EXPIRADO' && !isReturned
+            // O estado do cartão é derivado SEMPRE do campo status do empréstimo
+            // (fonte da verdade). data_retirada_real é só informação exibida:
+            // usá-lo para derivar o estado fazia um empréstimo confirmado no banco
+            // (status ATIVO) continuar com botão "Confirmar Retirada" quando o
+            // campo vinha NULL (ex.: empréstimo #46).
             const isPendenteRetirada =
               !isReturned &&
               !isLiberadoAuto &&
-              (loan.status === 'PENDENTE_RETIRADA' ||
-                loan.status === 'AGENDADO' ||
-                (loan.data_limite_retirada && !loan.data_retirada_real))
+              (loan.status === 'PENDENTE_RETIRADA' || loan.status === 'AGENDADO')
             const isOverdue = !isReturned && !isPendenteRetirada && !isLiberadoAuto && loan.atraso
             const isLoadingThis = actionLoadingId === loan.id_emprestimo
 
