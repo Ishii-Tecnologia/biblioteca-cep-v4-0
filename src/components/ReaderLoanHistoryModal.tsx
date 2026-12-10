@@ -40,7 +40,13 @@ import {
   User,
   ShieldAlert,
   Trash2,
+  XCircle,
 } from 'lucide-react'
+
+// EXPIRADO = livro não retirado / liberado automaticamente: nunca é "atrasado".
+function isExpiredLoan(loan: EmprestimoDetailed): boolean {
+  return (loan.status || '').trim().toUpperCase() === 'EXPIRADO'
+}
 
 interface ReaderLoanHistoryModalProps {
   open: boolean
@@ -126,7 +132,9 @@ export function ReaderLoanHistoryModal({
 
       if (statusFilter === 'em_aberto' && isReturned) return false
       if (statusFilter === 'devolvidos' && !isReturned) return false
-      if (statusFilter === 'atrasados' && !isOverdue) return false
+      // Atrasado = ATIVO vencido. EXPIRADO (liberado automaticamente) e
+      // DEVOLVIDO não entram no filtro nem na contagem de atrasados.
+      if (statusFilter === 'atrasados' && (!isOverdue || isExpiredLoan(loan))) return false
 
       if (search.trim()) {
         const q = search.toLowerCase().trim()
@@ -144,7 +152,9 @@ export function ReaderLoanHistoryModal({
   const counts = useMemo(() => {
     const total = loans.length
     const abertos = loans.filter((l) => !l.data_devolucao_real).length
-    const atrasados = loans.filter((l) => !l.data_devolucao_real && l.atraso).length
+    const atrasados = loans.filter(
+      (l) => !l.data_devolucao_real && l.atraso && !isExpiredLoan(l),
+    ).length
     const devolvidos = loans.filter((l) => !!l.data_devolucao_real).length
     return { total, abertos, atrasados, devolvidos }
   }, [loans])
@@ -293,7 +303,7 @@ export function ReaderLoanHistoryModal({
         </div>
 
         {/* List Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 min-h-[260px] max-h-[58vh]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 min-h-[260px] min-h-0">
           {loading ? (
             <div className="py-16 text-center flex flex-col items-center justify-center gap-2 text-slate-500">
               <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
@@ -332,7 +342,8 @@ export function ReaderLoanHistoryModal({
           ) : (
             filteredLoans.map((loan) => {
               const isReturned = !!loan.data_devolucao_real
-              const isOverdue = !isReturned && loan.atraso
+              const isExpired = isExpiredLoan(loan)
+              const isOverdue = !isReturned && loan.atraso && !isExpired
               const titulo = loan.exemplar?.titulo
 
               return (
@@ -456,6 +467,11 @@ export function ReaderLoanHistoryModal({
                         <AlertTriangle className="w-3 h-3 text-rose-600" />
                         Atrasado ({loan.dias_atraso}d)
                       </Badge>
+                    ) : isExpired ? (
+                      <Badge className="bg-slate-100 text-slate-600 border-slate-200 text-xs py-0.5 px-2 gap-1 font-medium shadow-none hover:bg-slate-100">
+                        <XCircle className="w-3 h-3 text-slate-400" />
+                        Liberado Automaticamente
+                      </Badge>
                     ) : (
                       <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-xs py-0.5 px-2 gap-1 font-medium shadow-none hover:bg-blue-50">
                         <Clock className="w-3 h-3 text-blue-600" />
@@ -474,8 +490,8 @@ export function ReaderLoanHistoryModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-          <span className="text-xs text-slate-500">
+        <div className="shrink-0 p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+          <span className="text-xs text-slate-500 truncate">
             Total: <strong className="text-slate-800">{filteredLoans.length}</strong> empréstimo(s)
             {loans.length !== filteredLoans.length && ` (de ${loans.length} no total)`}
           </span>
@@ -484,7 +500,7 @@ export function ReaderLoanHistoryModal({
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="h-8 text-xs bg-white"
+            className="h-8 px-4 text-xs bg-white shrink-0"
           >
             Fechar
           </Button>

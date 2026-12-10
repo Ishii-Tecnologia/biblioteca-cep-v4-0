@@ -53,13 +53,7 @@ export function ReaderOverdueModal({ open, onOpenChange, leitor }: ReaderOverdue
         if (cancelled) return
         const agora = Date.now()
         const lista: AtrasoItem[] = emprestimos
-          .filter(
-            (e) =>
-              (e.status || '').trim().toUpperCase() === 'ATIVO' &&
-              !e.data_devolucao_real &&
-              !!e.data_prevista_devolucao &&
-              new Date(e.data_prevista_devolucao).getTime() < agora,
-          )
+          .filter((e) => e.atraso && !e.data_devolucao_real && !!e.data_prevista_devolucao)
           .map((e) => {
             const dataPrevista = new Date(e.data_prevista_devolucao)
             return {
@@ -69,7 +63,7 @@ export function ReaderOverdueModal({ open, onOpenChange, leitor }: ReaderOverdue
                 e.exemplar?.id_exemplar ||
                 'Livro sem título',
               dataPrevista,
-              diasAtraso: Math.ceil((agora - dataPrevista.getTime()) / MS_POR_DIA),
+              diasAtraso: e.dias_atraso || 0,
             }
           })
           .sort((a, b) => a.dataPrevista.getTime() - b.dataPrevista.getTime())

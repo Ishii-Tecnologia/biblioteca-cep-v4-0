@@ -76,8 +76,11 @@ export const EmprestimosService = {
     const now = new Date()
     return ((data || []) as unknown as EmprestimoDetailed[]).map((emp) => {
       const isReturned = !!emp.data_devolucao_real
+      // EXPIRADO = livro não retirado / liberado automaticamente: o exemplar
+      // não está mais com o leitor, então nunca conta como atraso em aberto.
+      const isExpired = (emp.status || '').trim().toUpperCase() === 'EXPIRADO'
       const expected = new Date(emp.data_prevista_devolucao)
-      const isOverdue = !isReturned && expected < now
+      const isOverdue = !isReturned && !isExpired && expected < now
       let diffDays = 0
       if (isOverdue) {
         diffDays = Math.ceil((now.getTime() - expected.getTime()) / (1000 * 60 * 60 * 24))
@@ -85,8 +88,10 @@ export const EmprestimosService = {
 
       return {
         ...emp,
-        atraso: emp.atraso || isOverdue,
-        dias_atraso: isOverdue ? diffDays : emp.dias_atraso || 0,
+        // Devolvido com atraso mantém o atraso HISTÓRICO (emp.atraso), mas sem
+        // dias em aberto; só empréstimo ainda em poder do leitor fica vencido.
+        atraso: isOverdue || (!isReturned && !isExpired && emp.atraso === true),
+        dias_atraso: isOverdue ? diffDays : 0,
       }
     })
   },
