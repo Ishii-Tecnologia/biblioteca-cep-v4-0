@@ -470,24 +470,36 @@ export default function Emprestimos() {
             onValueChange={(val) => handleStatusTabChange(val as any)}
             className="w-full md:w-auto overflow-x-auto"
           >
-            <TabsList className="grid grid-cols-5 min-w-[500px] md:w-auto bg-slate-100 p-1">
-              <TabsTrigger value="ativos" className="text-xs font-semibold">
+            <TabsList className="grid grid-cols-5 min-w-[560px] md:w-auto bg-slate-100 p-1">
+              <TabsTrigger value="ativos" className="text-xs font-semibold gap-1.5">
                 Emprestados
+                <Badge className="bg-emerald-600/90 text-white font-semibold text-[10px] px-1.5 h-4 min-w-4 justify-center items-center pointer-events-none">
+                  {counts.emprestados}
+                </Badge>
               </TabsTrigger>
               <TabsTrigger
                 value="pendente_retirada"
-                className="text-xs font-semibold text-blue-700 data-[state=active]:text-blue-700"
+                className="text-xs font-semibold text-blue-700 data-[state=active]:text-blue-700 gap-1.5"
               >
                 Aguardando Retirada
+                <Badge className="bg-blue-600/90 text-white font-semibold text-[10px] px-1.5 h-4 min-w-4 justify-center items-center pointer-events-none">
+                  {counts.pendenteRetirada}
+                </Badge>
               </TabsTrigger>
               <TabsTrigger
                 value="atrasados"
-                className="text-xs font-semibold text-rose-700 data-[state=active]:text-rose-700"
+                className="text-xs font-semibold text-rose-700 data-[state=active]:text-rose-700 gap-1.5"
               >
                 Atrasados
+                <Badge className="bg-rose-600/90 text-white font-semibold text-[10px] px-1.5 h-4 min-w-4 justify-center items-center pointer-events-none">
+                  {counts.atrasados}
+                </Badge>
               </TabsTrigger>
-              <TabsTrigger value="devolvidos" className="text-xs font-semibold">
+              <TabsTrigger value="devolvidos" className="text-xs font-semibold gap-1.5">
                 Devolvidos
+                <Badge className="bg-slate-500/80 text-white font-semibold text-[10px] px-1.5 h-4 min-w-4 justify-center items-center pointer-events-none">
+                  {counts.devolvidos}
+                </Badge>
               </TabsTrigger>
               <TabsTrigger value="todos" className="text-xs font-semibold">
                 Todos
@@ -566,7 +578,7 @@ export default function Emprestimos() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {loans.map((loan) => {
+          {loansSemLiberadoAuto.map((loan) => {
             const isReturned = !!loan.data_devolucao_real
             const isLiberadoAuto = loan.status === 'EXPIRADO' && !isReturned
             // O estado do cartão é derivado SEMPRE do campo status do empréstimo

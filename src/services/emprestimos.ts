@@ -130,15 +130,29 @@ export const EmprestimosService = {
       .order('data_emprestimo', { ascending: false })
 
     if (statusFilter === 'ativos') {
-      query = query.is('data_devolucao_real', null)
+      // Emprestados = ATIVO e DENTRO do prazo (prevista vencida vai para "Atrasados")
+      const now = new Date().toISOString()
+      query = query
+        .is('data_devolucao_real', null)
+        .eq('status', 'ATIVO')
+        .gte('data_prevista_devolucao', now)
     } else if (statusFilter === 'devolvidos') {
       query = query.not('data_devolucao_real', 'is', null)
     } else if (statusFilter === 'atrasados') {
+      // Mesma regra do popup de atrasos e do histórico do leitor: ATIVO vencido.
+      // EXPIRADO ("Liberado Automaticamente") e devolvidos NÃO são atrasos.
       const now = new Date().toISOString()
-      query = query.is('data_devolucao_real', null).lt('data_prevista_devolucao', now)
+      query = query
+        .is('data_devolucao_real', null)
+        .eq('status', 'ATIVO')
+        .lt('data_prevista_devolucao', now)
     } else if (statusFilter === 'pendente_retirada') {
-      query = query.is('data_devolucao_real', null).eq('status', 'PENDENTE_RETIRADA')
+      // Aprovados aguardando retirada física (ainda não viraram ATIVO)
+      query = query.is('data_devolucao_real', null).in('status', ['PENDENTE_RETIRADA', 'AGENDADO'])
     }
+    // 'EXPIRADO' ("Liberado Automaticamente") fica fora de todas as abas acima:
+    // permanece registrado no banco e aparece só nos relatórios (/historico e
+    // histórico do leitor), que não usam estes filtros.
 
     const { data, error } = await query
     if (error) throw error
