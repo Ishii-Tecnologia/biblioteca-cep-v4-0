@@ -161,9 +161,11 @@ export function ReaderLoanHistoryModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-4xl md:max-w-5xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
+      {/* max-h-[90dvh]: viewport dinâmico — em telas baixas (barra do navegador mobile,
+          janela pequena) o vh não encolhe e o rodapé ficaria atrás da barra/cortado. */}
+      <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-4xl md:max-w-5xl max-h-[90dvh] flex flex-col p-0 gap-0 overflow-hidden">
         {/* Header */}
-        <div className="p-6 pb-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="shrink-0 p-4 pb-3 sm:p-6 sm:pb-4 border-b border-slate-100 bg-slate-50/50">
           <DialogHeader>
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
@@ -302,8 +304,9 @@ export function ReaderLoanHistoryModal({
           </div>
         </div>
 
-        {/* List Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 min-h-[260px] min-h-0">
+        {/* List Content — único scroll da ficha: flex-1 + min-h-0 (sem min-height fixo,
+            que em viewport baixo empurrava o footer para fora do modal). */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-3 min-h-0">
           {loading ? (
             <div className="py-16 text-center flex flex-col items-center justify-center gap-2 text-slate-500">
               <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
@@ -489,7 +492,7 @@ export function ReaderLoanHistoryModal({
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer — fora da área rolável, shrink-0: sempre 100% visível e clicável. */}
         <div className="shrink-0 p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
           <span className="text-xs text-slate-500 truncate">
             Total: <strong className="text-slate-800">{filteredLoans.length}</strong> empréstimo(s)
