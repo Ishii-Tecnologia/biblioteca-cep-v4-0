@@ -66,6 +66,7 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const {
     emprestimosAtivos,
+    emprestimosAtrasados,
     reservasAtivas,
     hasQueueChangeAlert,
     hasReadyForPickupAlert,
@@ -99,6 +100,7 @@ export default function Layout({ children }: LayoutProps) {
       authRequired: true,
       badge: emprestimosAtivos > 0 ? `${emprestimosAtivos}` : undefined,
       badgeVariant: 'default' as const,
+      overdueBadge: emprestimosAtrasados > 0 ? `${emprestimosAtrasados}` : undefined,
     },
     {
       to: '/reservas',
@@ -328,6 +330,15 @@ export default function Layout({ children }: LayoutProps) {
                         }`}
                       >
                         {item.badge}
+                      </span>
+                    )}
+                    {item.overdueBadge && (
+                      <span
+                        title="Empréstimos atrasados"
+                        aria-label={`${item.overdueBadge} empréstimos atrasados`}
+                        className="ml-1 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 border border-rose-300"
+                      >
+                        {item.overdueBadge} atr.
                       </span>
                     )}
                   </NavLink>
@@ -795,8 +806,25 @@ export default function Layout({ children }: LayoutProps) {
                         Mudança na Fila
                       </span>
                     ) : item.badge ? (
-                      <Badge variant="secondary" className="text-[10px]">
-                        {item.badge}
+                      <span className="flex items-center gap-1">
+                        <Badge variant="secondary" className="text-[10px]">
+                          {item.badge}
+                        </Badge>
+                        {item.overdueBadge && (
+                          <Badge
+                            aria-label={`${item.overdueBadge} empréstimos atrasados`}
+                            className="text-[10px] bg-rose-100 text-rose-800 border-rose-300"
+                          >
+                            {item.overdueBadge} atr.
+                          </Badge>
+                        )}
+                      </span>
+                    ) : item.overdueBadge ? (
+                      <Badge
+                        aria-label={`${item.overdueBadge} empréstimos atrasados`}
+                        className="text-[10px] bg-rose-100 text-rose-800 border-rose-300"
+                      >
+                        {item.overdueBadge} atr.
                       </Badge>
                     ) : null}
                   </NavLink>

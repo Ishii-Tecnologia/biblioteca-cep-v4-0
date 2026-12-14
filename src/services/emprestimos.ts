@@ -352,13 +352,33 @@ export const EmprestimosService = {
   },
 
   /**
-   * Conta empréstimos ativos para badges nos cabeçalhos (F-02)
+   * Conta empréstimos ativos para badges nos cabeçalhos (F-02).
+   * Mesma regra do card "Empréstimos Ativos" da Início: status ATIVO e sem devolução.
+   * EXPIRADO ("Liberado Automaticamente") nunca entra.
    */
   async countActive(): Promise<number> {
     const { count, error } = await supabase
       .from('emprestimo')
       .select('*', { count: 'exact', head: true })
+      .eq('status', 'ATIVO')
       .is('data_devolucao_real', null)
+
+    if (error) return 0
+    return count ?? 0
+  },
+
+  /**
+   * Conta empréstimos atrasados para o badge de atraso do cabeçalho.
+   * Mesma regra das abas /emprestimos (Atrasados) e do popup de atrasos:
+   * ATIVO, sem devolução e com previsão vencida. EXPIRADO nunca é atraso.
+   */
+  async countOverdue(): Promise<number> {
+    const { count, error } = await supabase
+      .from('emprestimo')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'ATIVO')
+      .is('data_devolucao_real', null)
+      .lt('data_prevista_devolucao', new Date().toISOString())
 
     if (error) return 0
     return count ?? 0

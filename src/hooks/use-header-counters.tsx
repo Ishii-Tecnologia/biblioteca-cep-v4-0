@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/use-auth'
 
 interface HeaderCountersContextType {
   emprestimosAtivos: number
+  emprestimosAtrasados: number
   reservasAtivas: number
   leitoresPendentesCount: number
   hasQueueChangeAlert: boolean
@@ -17,6 +18,7 @@ interface HeaderCountersContextType {
 
 const HeaderCountersContext = createContext<HeaderCountersContextType>({
   emprestimosAtivos: 0,
+  emprestimosAtrasados: 0,
   reservasAtivas: 0,
   leitoresPendentesCount: 0,
   hasQueueChangeAlert: false,
@@ -33,6 +35,7 @@ const QUEUE_ALERT_DISMISSED_KEY = 'cep_library_queue_alert_dismissed'
 export function HeaderCountersProvider({ children }: { children: React.ReactNode }) {
   const { user, isOperadorOrAdmin } = useAuth()
   const [emprestimosAtivos, setEmprestimosAtivos] = useState(0)
+  const [emprestimosAtrasados, setEmprestimosAtrasados] = useState(0)
   const [reservasAtivas, setReservasAtivas] = useState(0)
   const [leitoresPendentesCount, setLeitoresPendentesCount] = useState(0)
   const [hasQueueChangeAlert, setHasQueueChangeAlert] = useState(false)
@@ -77,6 +80,7 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
   const refreshCounters = useCallback(async () => {
     if (!user) {
       setEmprestimosAtivos(0)
+      setEmprestimosAtrasados(0)
       setReservasAtivas(0)
       setLeitoresPendentesCount(0)
       setHasQueueChangeAlert(false)
@@ -85,8 +89,9 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const [loansCount, reservesCount, activeReservas] = await Promise.all([
+      const [loansCount, overdueCount, reservesCount, activeReservas] = await Promise.all([
         isOperadorOrAdmin ? EmprestimosService.countActive() : Promise.resolve(0),
+        isOperadorOrAdmin ? EmprestimosService.countOverdue() : Promise.resolve(0),
         isOperadorOrAdmin ? ReservasService.countActive() : Promise.resolve(0),
         isOperadorOrAdmin
           ? ReservasService.getActiveCountersItems().catch(() => [])
@@ -94,6 +99,7 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
         refreshLeitoresPendentes(),
       ])
       setEmprestimosAtivos(loansCount)
+      setEmprestimosAtrasados(overdueCount)
       setReservasAtivas(reservesCount)
 
       // Verificar reservas prontas para retirada
@@ -155,6 +161,7 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
     <HeaderCountersContext.Provider
       value={{
         emprestimosAtivos,
+        emprestimosAtrasados,
         reservasAtivas,
         leitoresPendentesCount,
         hasQueueChangeAlert,
