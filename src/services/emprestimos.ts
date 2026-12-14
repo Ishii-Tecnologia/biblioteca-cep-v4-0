@@ -312,10 +312,12 @@ export const EmprestimosService = {
       .eq('bloqueado', true)
 
     // 4. Active & Overdue Loans
+    // Ativos: somente status ATIVO sem devolução. EXPIRADO ("Liberado Automaticamente") não entra.
     const { data: activeLoans } = await supabase
       .from('emprestimo')
       .select('id_emprestimo, data_prevista_devolucao, atraso, data_devolucao_real')
       .is('data_devolucao_real', null)
+      .eq('status', 'ATIVO')
 
     // Atrasados: mesma regra das abas e do popup de atrasos — ATIVO, não devolvido,
     // com previsão vencida. EXPIRADO ("Liberado Automaticamente") nunca é atraso.
