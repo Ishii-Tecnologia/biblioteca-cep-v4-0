@@ -317,10 +317,17 @@ export const EmprestimosService = {
       .select('id_emprestimo, data_prevista_devolucao, atraso, data_devolucao_real')
       .is('data_devolucao_real', null)
 
-    const now = new Date()
+    // Atrasados: mesma regra das abas e do popup de atrasos — ATIVO, não devolvido,
+    // com previsão vencida. EXPIRADO ("Liberado Automaticamente") nunca é atraso.
+    const { count: totalAtrasadosCount, error: atrasadosError } = await supabase
+      .from('emprestimo')
+      .select('*', { count: 'exact', head: true })
+      .is('data_devolucao_real', null)
+      .eq('status', 'ATIVO')
+      .lt('data_prevista_devolucao', new Date().toISOString())
+
     const totalAtivos = activeLoans?.length || 0
-    const totalAtrasados =
-      activeLoans?.filter((l) => l.atraso || new Date(l.data_prevista_devolucao) < now).length || 0
+    const totalAtrasados = atrasadosError ? 0 : (totalAtrasadosCount ?? 0)
 
     // 5. Active Reservations
     const { count: totalReservas } = await supabase
