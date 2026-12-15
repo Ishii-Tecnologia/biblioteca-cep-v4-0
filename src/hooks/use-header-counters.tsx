@@ -13,6 +13,7 @@ interface HeaderCountersContextType {
   clearQueueChangeAlert: () => void
   loading: boolean
   refreshCounters: () => Promise<void>
+  refreshHeaderCounters: () => Promise<void>
   refreshLeitoresPendentes: () => Promise<number>
 }
 
@@ -26,6 +27,7 @@ const HeaderCountersContext = createContext<HeaderCountersContextType>({
   clearQueueChangeAlert: () => {},
   loading: false,
   refreshCounters: async () => {},
+  refreshHeaderCounters: async () => {},
   refreshLeitoresPendentes: async () => 0,
 })
 
@@ -149,13 +151,11 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
     }
   }, [refreshLeitoresPendentes])
 
+  // Carga inicial e ao trocar de usuário. Sem intervalo periódico: a atualização
+  // acontece ao focar a janela (App.tsx) e via refreshHeaderCounters após ações que alteram dados.
   useEffect(() => {
     refreshCounters()
-    // Atualização periódica leve a cada 30 segundos apenas se houver usuário
-    if (!user) return
-    const interval = setInterval(refreshCounters, 30000)
-    return () => clearInterval(interval)
-  }, [refreshCounters, user])
+  }, [refreshCounters])
 
   return (
     <HeaderCountersContext.Provider
@@ -169,6 +169,7 @@ export function HeaderCountersProvider({ children }: { children: React.ReactNode
         clearQueueChangeAlert,
         loading,
         refreshCounters,
+        refreshHeaderCounters: refreshCounters,
         refreshLeitoresPendentes,
       }}
     >

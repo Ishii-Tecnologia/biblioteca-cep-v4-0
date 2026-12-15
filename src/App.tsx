@@ -3,7 +3,8 @@ import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/hooks/use-auth'
-import { HeaderCountersProvider } from '@/hooks/use-header-counters'
+import { useEffect } from 'react'
+import { HeaderCountersProvider, useHeaderCounters } from '@/hooks/use-header-counters'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -26,10 +27,27 @@ import EspecificacoesTecnicas from './pages/EspecificacoesTecnicas'
 import PoliticaPrivacidade from './pages/PoliticaPrivacidade'
 import NotFound from './pages/NotFound'
 
+// Atualiza os contadores do cabeçalho quando a janela recupera o foco.
+// Precisa ficar dentro do HeaderCountersProvider para acessar o contexto.
+function HeaderCountersFocusRefresh() {
+  const { refreshHeaderCounters } = useHeaderCounters()
+
+  useEffect(() => {
+    const handleFocus = () => {
+      void refreshHeaderCounters()
+    }
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [refreshHeaderCounters])
+
+  return null
+}
+
 const App = () => (
   <BrowserRouter>
     <AuthProvider>
       <HeaderCountersProvider>
+        <HeaderCountersFocusRefresh />
         <TooltipProvider>
           <Toaster />
           <Sonner />
