@@ -61,7 +61,12 @@ export default function Leitores() {
 
   const { user, profile, isOperadorOrAdmin, isAdmin, refreshProfile } = useAuth()
   const { toast } = useToast()
-  const { refreshLeitoresPendentes } = useHeaderCounters()
+  const { refreshLeitoresPendentes, refreshCounters } = useHeaderCounters()
+  // Recarrega a lista de leitores e atualiza os contadores do cabeçalho após cada cadastro/edição
+  const handleReadersChanged = async () => {
+    await loadReaders()
+    refreshCounters()
+  }
 
   const [readers, setReaders] = useState<LeitorWithStats[]>([])
   const [loading, setLoading] = useState(true)
@@ -264,6 +269,7 @@ export default function Leitores() {
       setBlockConfirmOpen(false)
       setReaderToToggleBlock(null)
       loadReaders()
+      refreshCounters()
     } catch (err: any) {
       toast({
         title: 'Erro ao atualizar status',
@@ -292,6 +298,7 @@ export default function Leitores() {
       setDeleteConfirmOpen(false)
       setReaderToDelete(null)
       loadReaders()
+      refreshCounters()
     } catch (err: any) {
       toast({
         title: 'Não foi possível excluir',
@@ -472,6 +479,7 @@ export default function Leitores() {
       setPromoteConfirmOpen(false)
       setReaderToPromote(null)
       await Promise.all([loadReaders(), refreshProfile()])
+      refreshCounters()
     } catch (err: any) {
       toast({
         title: 'Erro ao promover leitor',
@@ -1042,7 +1050,7 @@ export default function Leitores() {
         onOpenChange={setReaderModalOpen}
         readerToEdit={readerToEdit}
         isSelfEdit={isSelfEdit}
-        onSuccess={loadReaders}
+        onSuccess={handleReadersChanged}
         onRequestPromote={(reader) => {
           if (!isAdmin) return
           const found = readers.find((r) => r.id_leitor === reader.id_leitor) || null

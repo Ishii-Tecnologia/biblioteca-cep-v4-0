@@ -46,6 +46,11 @@ export default function Emprestimos() {
   const { isOperadorOrAdmin, profile } = useAuth()
   const { toast } = useToast()
   const { refreshCounters } = useHeaderCounters()
+  // Recarrega a lista e atualiza os contadores do cabeçalho após registrar um empréstimo
+  const handleLoansChanged = async () => {
+    await loadLoans()
+    refreshCounters()
+  }
 
   const [loans, setLoans] = useState<EmprestimoDetailed[]>([])
   const [loading, setLoading] = useState(true)
@@ -868,7 +873,11 @@ export default function Emprestimos() {
       )}
 
       {/* Modals */}
-      <LoanModal open={loanModalOpen} onOpenChange={setLoanModalOpen} onSuccess={loadLoans} />
+      <LoanModal
+        open={loanModalOpen}
+        onOpenChange={setLoanModalOpen}
+        onSuccess={handleLoansChanged}
+      />
 
       <ConfirmModal
         open={pickupConfirmOpen}

@@ -149,6 +149,11 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
   const canManage = isDiretoria ? isDiretoriaOrAdmin : isOperadorOrAdmin
   const { toast } = useToast()
   const { refreshCounters } = useHeaderCounters()
+  // Recarrega o acervo e atualiza os contadores do cabeçalho após cada alteração de dados
+  const handleBooksChanged = async () => {
+    await loadBooks()
+    refreshCounters()
+  }
 
   const [books, setBooks] = useState<TituloWithStats[]>([])
   const [categories, setCategories] = useState<string[]>([])
@@ -1206,7 +1211,7 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
           setBookToEdit(null)
         }}
         bookToEdit={bookToEdit}
-        onSuccess={loadBooks}
+        onSuccess={handleBooksChanged}
         categories={categories}
         colecao={colecao}
         onCreated={async (created) => {
@@ -1247,7 +1252,7 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
       <CsvImportModal
         isOpen={csvImportModalOpen}
         onClose={() => setCsvImportModalOpen(false)}
-        onSuccess={loadBooks}
+        onSuccess={handleBooksChanged}
         operatorName={user?.user_metadata?.name || user?.email || 'Administrador'}
         colecao={colecao}
       />
@@ -1273,14 +1278,14 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
         preSelectedExemplarId={preSelectedExemplar}
         preSelectedTituloId={preSelectedTitulo}
         preSelectedTituloNome={preSelectedTituloNome}
-        onSuccess={loadBooks}
+        onSuccess={handleBooksChanged}
       />
 
       <ReserveModal
         open={reserveModalOpen}
         onOpenChange={setReserveModalOpen}
         preSelectedTituloId={preSelectedTitulo}
-        onSuccess={loadBooks}
+        onSuccess={handleBooksChanged}
       />
 
       <PreReservaModal
@@ -1290,7 +1295,7 @@ export default function Acervo({ colecao = 'geral' }: AcervoProps) {
           setSelectedBookForPreReserva(null)
         }}
         book={selectedBookForPreReserva}
-        onSuccess={loadBooks}
+        onSuccess={handleBooksChanged}
       />
 
       <ConfirmModal

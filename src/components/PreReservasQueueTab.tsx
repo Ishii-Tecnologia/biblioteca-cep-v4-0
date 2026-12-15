@@ -14,6 +14,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
+import { useHeaderCounters } from '@/hooks/use-header-counters'
 import { PreReservasService, PreReservaDetailed, PreReservaStatus } from '@/services/pre-reservas'
 import { formatDateBR } from '@/lib/utils'
 import {
@@ -32,6 +33,7 @@ import {
 export function PreReservasQueueTab() {
   const { profile } = useAuth()
   const { toast } = useToast()
+  const { refreshCounters } = useHeaderCounters()
 
   const [loading, setLoading] = useState(false)
   const [items, setItems] = useState<PreReservaDetailed[]>([])
@@ -99,6 +101,7 @@ export function PreReservasQueueTab() {
       setApproveModalOpen(false)
       setItemToApprove(null)
       loadItems()
+      refreshCounters()
     } catch (err: any) {
       const msg = err?.message || 'Falha ao validar pré-reserva.'
       toast({
@@ -135,6 +138,7 @@ export function PreReservasQueueTab() {
       setItemToReject(null)
       setRejectReason('')
       loadItems()
+      refreshCounters()
     } catch (err: any) {
       toast({
         title: 'Erro ao rejeitar',

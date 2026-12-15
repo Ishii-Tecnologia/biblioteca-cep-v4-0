@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
+import { useHeaderCounters } from '@/hooks/use-header-counters'
 import { EmprestimosService } from '@/services/emprestimos'
 import { TitulosService, TituloWithStats, TotaisSeparadosPorColecao } from '@/services/titulos'
 import {
@@ -43,6 +44,12 @@ import { SuporteMelhoriasModal } from '@/components/SuporteMelhoriasModal'
 
 export default function Index() {
   const { user, isOperadorOrAdmin, isDiretoriaOrAdmin, isAdmin } = useAuth()
+  const { refreshCounters } = useHeaderCounters()
+  // Recarrega os dados da Início e atualiza os contadores do cabeçalho após cada ação
+  const handleDataChanged = async () => {
+    await loadData()
+    refreshCounters()
+  }
   const [stats, setStats] = useState({
     totalTitulos: 0,
     totalExemplares: 0,
@@ -570,10 +577,14 @@ export default function Index() {
       <BookFormModal
         isOpen={bookModalOpen}
         onClose={() => setBookModalOpen(false)}
-        onSuccess={loadData}
+        onSuccess={handleDataChanged}
         categories={[]}
       />
-      <LoanModal open={loanModalOpen} onOpenChange={setLoanModalOpen} onSuccess={loadData} />
+      <LoanModal
+        open={loanModalOpen}
+        onOpenChange={setLoanModalOpen}
+        onSuccess={handleDataChanged}
+      />
 
       {/* Quadro de Ajuda e Suporte (logado) / Convite ao cadastro (visitante) */}
       {user ? (

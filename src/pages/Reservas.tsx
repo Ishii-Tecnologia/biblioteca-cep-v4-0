@@ -46,6 +46,11 @@ export default function Reservas() {
   const { isOperadorOrAdmin, user, profile } = useAuth()
   const { toast } = useToast()
   const { refreshCounters } = useHeaderCounters()
+  // Recarrega as reservas e atualiza o badge de Reservas do cabeçalho após cada alteração
+  const handleReservasChanged = async () => {
+    await loadReservas()
+    refreshCounters()
+  }
 
   const [reservas, setReservas] = useState<ReservaDetailed[]>([])
   const [loading, setLoading] = useState(true)
@@ -1006,7 +1011,7 @@ export default function Reservas() {
           <ReserveModal
             open={reserveModalOpen}
             onOpenChange={setReserveModalOpen}
-            onSuccess={loadReservas}
+            onSuccess={handleReservasChanged}
           />
 
           <ConfirmModal
@@ -1026,7 +1031,7 @@ export default function Reservas() {
             onOpenChange={setQueueModalOpen}
             idTitulo={queueBookInfo.id}
             tituloNome={queueBookInfo.title}
-            onQueueUpdated={loadReservas}
+            onQueueUpdated={handleReservasChanged}
           />
 
           {/* Modal de Liberar para Retirada (Reserva Garantida + Notificação) */}
@@ -1034,7 +1039,7 @@ export default function Reservas() {
             open={readyModalOpen}
             onOpenChange={setReadyModalOpen}
             reserva={reservaToReady}
-            onSuccess={loadReservas}
+            onSuccess={handleReservasChanged}
           />
 
           <ConfirmModal
