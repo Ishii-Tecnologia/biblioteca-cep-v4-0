@@ -1,12 +1,12 @@
 {
   "_versions": {
-    "storage_limpeza_orfaos": 9,
-    "process-expirations": 93,
-    "promover_leitor_operador": 12,
-    "admin_reset_password": 345,
-    "auditoria_mensal_expurgo": 215,
-    "send_access_email": 118,
-    "validate-email-domain": 107,
-    "admin_create_user": 186
+    "validate-email-domain": 108,
+    "auditoria_mensal_expurgo": 216,
+    "promover_leitor_operador": 13,
+    "process-expirations": 94,
+    "send_access_email": 119,
+    "storage_limpeza_orfaos": 10,
+    "admin_reset_password": 346,
+    "admin_create_user": 187
   }
 }
